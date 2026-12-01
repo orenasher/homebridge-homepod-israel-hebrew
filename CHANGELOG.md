@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1
+
+- ✅ **Node.js 26 support** – the plugin is now marked compatible with Node 26 in Homebridge UI. No code changes.
+- ✅ **תמיכה ב‑Node.js 26** – הפלאגין מסומן עכשיו כתואם ל‑Node 26 ב‑Homebridge UI. אין שינוי בקוד, והעדכון בטוח לחלוטין.
+
 ## 1.8.0
 
 - 🏷️ **"HomePod" in front of every switch name** – e.g. "HomePod Dinner is ready", so the announcement switches are easy to tell apart from other switches in Apple Home. On by default; turn it off in General settings ("Add HomePod in front of every switch name"). Only the shown name changes — the switches stay the same, so existing automations keep working.
