@@ -367,14 +367,18 @@
 
   /** Shown once after updating to a version listed here. */
   const WHATS_NEW = {
+    '1.9.1': {
+      he: ['✏️ הכרזות האבטחה מתאימות לכל ראוטר ולכל חיישן אבטחה בבית של אפל, לא רק ל-Linksys. עדכנו את ההסבר.'],
+      en: ['✏️ The security announcements work with any router or security sensor in Apple Home, not only Linksys. The explanation was updated.'],
+    },
     '1.9.0': {
       he: [
         '🔔 צליל פתיחה לכל משפט — מסמנים "צליל פתיחה" ליד משפט, והוא יתחיל בצליל גם אם הצליל הכללי כבוי. במשפט דחוף זה צפצוף הדחוף.',
-        '🛡️ הכרזות אבטחה מוכנות — כפתור "הוסף הכרזות אבטחה" מוסיף 5 הכרזות לחיישני האבטחה של פלאגין Linksys Velop (התחזות לראוטר, סריקת רשת, שינוי הגדרות, שרת כתובות זר, מכשיר לא מוכר). ארבע הראשונות דחופות ועם צליל, בקול כרוז רציני.',
+        '🛡️ הכרזות אבטחה מוכנות — כפתור "הוסף הכרזות אבטחה" מוסיף 5 הכרזות לרשת הבית (התחזות לראוטר, סריקת רשת, שינוי הגדרות הראוטר, שרת כתובות זר, מכשיר לא מוכר). מחברים אותן לכל חיישן אבטחה בבית של אפל — למשל של פלאגין ראוטר או פלאגין אבטחת רשת. ארבע הראשונות דחופות ועם צליל, בקול כרוז רציני.',
       ],
       en: [
         '🔔 Chime per phrase — tick "Chime" next to a phrase and it starts with a chime even when the general chime is off (urgent beeps for urgent phrases).',
-        '🛡️ Ready-made security announcements — "Add security announcements" adds 5 phrases for the security sensors of the Linksys Velop plugin (router impersonation, network scan, settings changed, rogue DHCP server, unknown device). The first four are urgent, with a chime, in a serious announcer voice.',
+        '🛡️ Ready-made security announcements — "Add security announcements" adds 5 home-network warnings (router impersonation, network scan, router settings changed, rogue DHCP server, unknown device). Connect them to any security sensor in Apple Home — e.g. from a router or network-security plugin. The first four are urgent, with a chime, in a serious announcer voice.',
       ],
     },
     '1.8.1': {
@@ -786,7 +790,7 @@
       el.querySelector('[data-act=test]').addEventListener('click', (e) => playTest(p.text, p.voice, p.speakers, p.volume, e.target, p.style, p.urgent, p.volumes, p.chime));
     });
   }
-  // Ready-made network security announcements (made for the security sensors of homebridge-linksys-velop)
+  // Ready-made home-network security announcements, for any security sensor in Apple Home
   const SECURITY_PACK = {
     he: [
       ['אבטחה התחזות לראוטר', 'אזהרת אבטחה. מכשיר מתחזה לראוטר. ייתכן שמישהו מאזין לרשת בבית.', true],

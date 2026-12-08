@@ -1,11 +1,17 @@
 # Changelog
 
+## 1.9.1
+
+- ✏️ **Security announcements are for any router** – the help text no longer suggests they are only for Linksys. They work with any security sensor in Apple Home (a router plugin, a network-security plugin, etc.); homebridge-linksys-velop is just one example. No code changes.
+- ✏️ **הכרזות האבטחה מתאימות לכל ראוטר** – ההסבר כבר לא נשמע כאילו הן רק ל-Linksys. הן עובדות עם כל חיישן אבטחה בבית של אפל (פלאגין של ראוטר, פלאגין אבטחת רשת וכו'), ו-homebridge-linksys-velop הוא רק דוגמה. אין שינוי בקוד.
+
+
 ## 1.9.0
 
 - 🔔 **Chime per phrase** – tick "Chime" next to a phrase and it starts with a chime even when the general chime is off (urgent phrases get the urgent beeps). Config: `"chime": true` on the phrase.
-- 🛡️ **Ready-made security announcements** – the new "Add security announcements" button adds 5 phrases made for the security sensors of homebridge-linksys-velop: router impersonation, network scan, router security settings changed, rogue DHCP server (all four urgent, with a chime) and unknown device. They use the serious "Announcer" style, and their switch names start with "Security" / "אבטחה". Existing phrases and switches are not touched.
+- 🛡️ **Ready-made security announcements** – the new "Add security announcements" button adds 5 home-network warnings for any security sensor in Apple Home (for example from homebridge-linksys-velop): router impersonation, network scan, router security settings changed, rogue DHCP server (all four urgent, with a chime) and unknown device. They use the serious "Announcer" style, and their switch names start with "Security" / "אבטחה". Existing phrases and switches are not touched.
 - 🔔 **צליל פתיחה לכל משפט** – מסמנים "צליל פתיחה" ליד משפט, והוא יתחיל בצליל גם אם הצליל הכללי כבוי (במשפט דחוף – צפצוף דחוף).
-- 🛡️ **הכרזות אבטחה מוכנות** – כפתור חדש, "הוסף הכרזות אבטחה", מוסיף 5 משפטים לחיישני האבטחה של homebridge-linksys-velop: התחזות לראוטר, סריקת רשת, שינוי הגדרות האבטחה של הראוטר, שרת כתובות זר (ארבעתם דחופים ועם צליל) ומכשיר לא מוכר. בקול "כרוז רשמי" רציני, ושמות המתגים מתחילים ב"אבטחה". משפטים ומתגים קיימים לא משתנים.
+- 🛡️ **הכרזות אבטחה מוכנות** – כפתור חדש, "הוסף הכרזות אבטחה", מוסיף 5 הכרזות אזהרה לרשת הבית, לכל חיישן אבטחה בבית של אפל (למשל של homebridge-linksys-velop): התחזות לראוטר, סריקת רשת, שינוי הגדרות האבטחה של הראוטר, שרת כתובות זר (ארבעתם דחופים ועם צליל) ומכשיר לא מוכר. בקול "כרוז רשמי" רציני, ושמות המתגים מתחילים ב"אבטחה". משפטים ומתגים קיימים לא משתנים.
 
 
 ## 1.8.1

@@ -61,7 +61,7 @@ Got many phrases? Collect all the switches into one accessory so Apple Home stay
 > 💡 If Apple Home shows the switches as separate tiles: long-press one of the switches → ⚙️ → turn off **Show as Separate Tiles**.
 
 ### 🛡️ Security announcements
-Using **homebridge-linksys-velop**? Its security sensors can trigger spoken warnings:
+Got security sensors in Apple Home for your home network – from your router's plugin or any network-security plugin (for example **homebridge-linksys-velop** for Linksys Velop routers)? They can trigger spoken warnings:
 1. In the phrases card tap **"🛡️ Add security announcements"** – 5 phrases are added (router impersonation, network scan, router settings changed, rogue DHCP server, unknown device). The first four are urgent and start with a chime.
 2. Tap **Save** and restart Homebridge.
 3. In Apple Home create an automation per sensor: *when the sensor detects* → turn on the matching "HomePod Security …" switch.
