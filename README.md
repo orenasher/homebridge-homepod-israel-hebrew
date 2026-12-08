@@ -60,6 +60,16 @@ Got many phrases? Collect all the switches into one accessory so Apple Home stay
 > ⚠️ Switching between separate switches and the group (either way) recreates the switches, so existing automations and scenes need to be reconnected. Siri keeps working by switch name.
 > 💡 If Apple Home shows the switches as separate tiles: long-press one of the switches → ⚙️ → turn off **Show as Separate Tiles**.
 
+### 🚨 Alarm system
+Turn your HomePods into an alarm, like the Aqara hub alarm:
+1. In the **"🚨 Alarm system"** card tick **"Enable the HomePod alarm system"**.
+2. Tap **"➕ Add sensor"** for each door, window or motion sensor: give it a name (e.g. *Front door*), pick its type, and tick the modes it should be active in (default: Away – everything, Night – doors and windows; Home – nothing).
+3. Set the entry delay, exit delay, siren length and volume (defaults: 30 s, 30 s, 2 min, 100). **Save** and restart.
+4. Apple Home now shows **"HomePod מערכת אזעקה"** (Home / Away / Night / Off) and a switch per sensor, e.g. **"HomePod אזעקה Front door"**.
+5. Create **one automation per sensor**: *when the front door opens* → turn on **"HomePod אזעקה Front door"**. No conditions needed – the plugin checks the mode itself.
+
+What happens: Away arms after the exit delay (with a spoken countdown). When an active sensor opens, the HomePods ask you to disarm within the entry delay; if you don't, the siren (urgent beeps + a spoken warning at full volume) plays until you disarm or the siren time ends, and Apple Home shows the alarm as **triggered** (turn on its notifications). Disarm from the Home app, Siri ("turn off the alarm") or any automation (e.g. when you arrive home).
+
 ### 🛡️ Security announcements
 Got security sensors in Apple Home for your home network – from your router's plugin or any network-security plugin (for example **homebridge-linksys-velop** for Linksys Velop routers)? They can trigger spoken warnings:
 1. In the phrases card tap **"🛡️ Add security announcements"** – 5 phrases are added (router impersonation, network scan, router settings changed, rogue DHCP server, unknown device). The first four are urgent and start with a chime.

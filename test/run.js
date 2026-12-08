@@ -65,6 +65,7 @@ class Service {
   setCharacteristic() { return this; }
   testCharacteristic() { return false; }
   addOptionalCharacteristic() {}
+  updateCharacteristic(c, v) { this.getCharacteristic(c).updateValue(v); return this; }
   getCharacteristic(c) { if (!this.chars.has(c)) this.chars.set(c, new Characteristic()); return this.chars.get(c); }
 }
 class PlatformAccessory {
@@ -75,9 +76,10 @@ class PlatformAccessory {
   removeService(s) { this.services = this.services.filter((x) => x !== s); }
 }
 const api = new EventEmitter();
-api.hap = { Service: { AccessoryInformation: { UUID: 'info' }, Switch: { UUID: 'switch' }, ContactSensor: { UUID: 'contact' } },
+api.hap = { Service: { AccessoryInformation: { UUID: 'info' }, Switch: { UUID: 'switch' }, ContactSensor: { UUID: 'contact' }, SecuritySystem: { UUID: 'security' } },
   Characteristic: { On: 'On', Name: 'Name', ConfiguredName: 'CN', Manufacturer: 'm', Model: 'mo', SerialNumber: 's',
-    ContactSensorState: Object.assign('CSS', { CONTACT_DETECTED: 0, CONTACT_NOT_DETECTED: 1 }) },
+    ContactSensorState: Object.assign('CSS', { CONTACT_DETECTED: 0, CONTACT_NOT_DETECTED: 1 }),
+    SecuritySystemCurrentState: 'SSC', SecuritySystemTargetState: 'SST' },
   uuid: { generate: (s) => require('crypto').createHash('md5').update(s).digest('hex') } };
 api.platformAccessory = PlatformAccessory;
 api.user = { storagePath: () => tmp };
@@ -485,6 +487,82 @@ exit 1
     assert.strictEqual(hebrewNumbers('1,500'), 'אלף וחמש מאות');
     assert.strictEqual(hebrewNumbers('123'), 'מאה עשרים ושלוש');
     assert.strictEqual(hebrewNumbers('בלי מספרים'), 'בלי מספרים');
+  }
+
+  /* ---------- 2.0.0: HomePod alarm system ---------- */
+  {
+    const regA = [];
+    const apiA = Object.assign(new EventEmitter(), {
+      hap: api.hap, platformAccessory: api.platformAccessory, user: api.user, updatePlatformAccessories: () => {},
+      registerPlatformAccessories: (p, n, a) => regA.push(...a), unregisterPlatformAccessories: () => {},
+    });
+    const ap = new Platform(log, {
+      ...config, webhook: { enabled: false }, phrases: [],
+      alarm: { enabled: true, entryDelay: 0.3, exitDelay: 0.3, sensors: [
+        { name: 'דלת כניסה', type: 'door' }, { name: 'תנועה סלון', type: 'motion' }, { name: 'חלון', type: 'window', delay: false }] },
+    }, apiA);
+    apiA.emit('didFinishLaunching');
+    await sleep(500);
+    const alarmAcc = regA.find((a) => a.context.alarm);
+    assert.ok(alarmAcc, 'alarm accessory registered');
+    assert.deepStrictEqual(regA.filter((a) => a.context.alarmSensor).map((a) => a.displayName),
+      ['HomePod אזעקה דלת כניסה', 'HomePod אזעקה תנועה סלון', 'HomePod אזעקה חלון']);
+    const sec = alarmAcc.getService('security');
+    const target = sec.getCharacteristic('SST');
+    const current = sec.getCharacteristic('SSC');
+    const sw = (n) => regA.find((a) => a.context.alarmSensor === n).getService('switch').getCharacteristic('On');
+    const spoken = () => speakCalls().length;
+    const A = ap.alarm;
+    A.sirenMs = 700;
+
+    // off: sensors are ignored
+    fs.rmSync(callsLog, { force: true });
+    sw('דלת כניסה').setter(true);
+    await sleep(200);
+    assert.strictEqual(spoken(), 0, 'alarm off → nothing');
+
+    // night: motion ignored, door → entry warning, then siren, then back to armed
+    target.setter(2);
+    await sleep(300);
+    assert.strictEqual(current.getter(), 2, 'night armed right away');
+    fs.rmSync(callsLog, { force: true });
+    sw('תנועה סלון').setter(true);
+    await sleep(200);
+    assert.strictEqual(spoken(), 0, 'motion is not active at night');
+    sw('דלת כניסה').setter(true);
+    await sleep(200);
+    assert.strictEqual(current.getter(), 2, 'still armed during the entry delay');
+    await sleep(400);
+    assert.strictEqual(current.getter(), 4, 'triggered after the entry delay');
+    const siren = speakCalls().filter((c) => c.volume === 100);
+    assert.ok(siren.length >= 2 && /chime-urgent/.test(siren[0].files[0]), 'entry warning + siren with urgent beeps at volume 100');
+    await sleep(1200);
+    assert.strictEqual(current.getter(), 2, 'back to armed after the siren time');
+
+    // disarm during the entry delay → no siren
+    sw('דלת כניסה').setter(true);
+    await sleep(100);
+    target.setter(3);
+    await sleep(500);
+    assert.strictEqual(current.getter(), 3, 'disarmed');
+
+    // away: exit delay, then a window (no entry delay) triggers right away
+    target.setter(1);
+    await sleep(100);
+    assert.strictEqual(current.getter(), 3, 'still off during the exit delay');
+    sw('חלון').setter(true);
+    await sleep(100);
+    assert.strictEqual(current.getter(), 3, 'sensors ignored while arming');
+    await sleep(400);
+    assert.strictEqual(current.getter(), 1, 'away armed after the exit delay');
+    sw('חלון').setter(true);
+    await sleep(150);
+    assert.strictEqual(current.getter(), 4, 'window without entry delay triggers at once');
+    target.setter(3);
+    await sleep(300);
+    assert.strictEqual(current.getter(), 3);
+    assert.strictEqual(alarmAcc.context.alarmMode, 3, 'mode kept for restarts');
+    apiA.emit('shutdown');
   }
 
   // every release must say what's new: in the settings screen and in the changelog

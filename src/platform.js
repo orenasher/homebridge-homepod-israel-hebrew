@@ -7,6 +7,7 @@ const { PyatvEnv } = require('./pyatv-env');
 const { startWebhook } = require('./webhook');
 const { DEFAULT_VOICE } = require('./voices');
 const { chimeFile } = require('./chime');
+const { Alarm } = require('./alarm');
 
 const PLUGIN_NAME = 'homebridge-homepod-israel-hebrew';
 const PLATFORM_NAME = 'HomePodIsraelHebrew';
@@ -66,6 +67,7 @@ class HomePodIsraelHebrewPlatform {
     api.on('shutdown', () => {
       if (this.server) this.server.close();
       if (this.pingTimer) clearInterval(this.pingTimer);
+      if (this.alarm) this.alarm.stop();
       if (this.engine) this.engine.stopDaemon();
     });
   }
@@ -199,6 +201,12 @@ class HomePodIsraelHebrewPlatform {
           speaker.sensor = service;
         });
       }
+    }
+
+    // HomePod alarm system (optional)
+    if (this.config.alarm && this.config.alarm.enabled) {
+      if (!this.alarm) this.alarm = new Alarm(this, this.config.alarm);
+      for (const uuid of this.alarm.sync((u, n, f) => this.ensureAccessory(u, n, f), (n) => this.label(n), switchName)) wanted.add(uuid);
     }
 
     const stale = [...this.cached.values()].filter((a) => !wanted.has(a.UUID));

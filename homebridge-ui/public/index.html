@@ -172,6 +172,27 @@
     </div>
   </div>
 
+  <!-- Alarm system -->
+  <div class="card">
+    <h5 data-t="alarmTitle"></h5>
+    <div class="form-check">
+      <input id="alEnabled" type="checkbox" class="form-check-input">
+      <label for="alEnabled" class="form-check-label" data-t="alEnabled"></label>
+    </div>
+    <div class="muted" style="margin:2px 0 8px" data-t="alHelp"></div>
+    <div id="alBox">
+      <div class="row-flex" style="flex-wrap:wrap; gap:8px">
+        <span data-t="alEntry"></span><input id="alEntry" type="number" min="0" max="300" class="form-control" style="max-width:80px">
+        <span data-t="alExit"></span><input id="alExit" type="number" min="0" max="300" class="form-control" style="max-width:80px">
+        <span data-t="alSiren"></span><input id="alSiren" type="number" min="0.25" max="30" step="0.25" class="form-control" style="max-width:80px">
+        <span data-t="alVolume"></span><input id="alVolume" type="range" min="0" max="100"> <span id="alVolumeV"></span>
+      </div>
+      <div id="alSensors" style="margin-top:10px"></div>
+      <button id="alAdd" class="btn btn-sm btn-outline-primary" data-t="alAdd" style="margin-top:6px"></button>
+      <div class="muted" style="margin-top:8px" data-t="alHow"></div>
+    </div>
+  </div>
+
   <!-- Voice cloning -->
   <div class="card">
     <h5 data-t="cloneTitle"></h5>
@@ -282,6 +303,13 @@
       pythonPath: 'נתיב Python עם pyatv (רק אם אתה יודע מה זה — השאר ריק)',
       saveHint: 'אחרי שינויים לחץ Save והפעל מחדש את Homebridge', guide: 'מדריך מלא',
       errNoSpeaker: 'הוסף קודם הום פוד', errEmpty: 'כתוב טקסט קודם',
+      alarmTitle: '🚨 מערכת אזעקה',
+      alEnabled: 'הפעל מערכת אזעקה ב-HomePod',
+      alHelp: 'מוסיף לבית של אפל אביזר "מערכת אזעקה" (בבית / לא בבית / לילה / כבויה) ומתג טריגר לכל חיישן. במצב דרוך: הכרזה, זמן לנטרול, ואז סירנה ב-HomePod.',
+      alEntry: 'זמן לנטרול (שניות):', alExit: 'זמן ליציאה (שניות):', alSiren: 'סירנה (דקות):', alVolume: 'עוצמת קול:',
+      alAdd: '➕ הוסף חיישן', alSensorName: 'שם החיישן (למשל: דלת כניסה)', alDoor: 'דלת', alWindow: 'חלון', alMotion: 'תנועה',
+      alHome: 'בבית', alAway: 'לא בבית', alNight: 'לילה', alDelay: 'זמן לנטרול',
+      alHow: 'אחרי Save והפעלה מחדש: בבית של אפל יוצרים אוטומציה לכל חיישן — "כשהחיישן נפתח" ← מדליקים את המתג "HomePod אזעקה <שם החיישן>". הפלאגין כבר מחליט לבד, לפי המצב, אם להגיב.',
       generalTitle: '⚙️ הגדרות כלליות',
       hpPrefix: '🏷️ הוסף "HomePod" בתחילת שם כל מתג',
       hpPrefixHelp: 'למשל "HomePod השואב עצר" — כך קל להבדיל בין מתגי ההכרזות למתגים אחרים בבית של אפל. משנה רק את השם שמוצג: האוטומציות הקיימות ממשיכות לעבוד.',
@@ -348,6 +376,13 @@
       pythonPath: 'Path to a Python with pyatv (leave empty unless you know you need it)',
       saveHint: 'After changes, tap Save and restart Homebridge', guide: 'Full guide',
       errNoSpeaker: 'Add a HomePod first', errEmpty: 'Type some text first',
+      alarmTitle: '🚨 Alarm system',
+      alEnabled: 'Enable the HomePod alarm system',
+      alHelp: 'Adds an Apple Home "Security System" (Home / Away / Night / Off) and a trigger switch per sensor. When armed: an announcement, time to disarm, then a siren on the HomePods.',
+      alEntry: 'Entry delay (s):', alExit: 'Exit delay (s):', alSiren: 'Siren (min):', alVolume: 'Volume:',
+      alAdd: '➕ Add sensor', alSensorName: 'Sensor name (e.g. Front door)', alDoor: 'Door', alWindow: 'Window', alMotion: 'Motion',
+      alHome: 'Home', alAway: 'Away', alNight: 'Night', alDelay: 'Entry delay',
+      alHow: 'After Save and restart: in Apple Home create one automation per sensor — "when the sensor opens" → turn on "HomePod אזעקה <sensor name>". The plugin decides by itself, from the mode, whether to react.',
       generalTitle: '⚙️ General settings',
       hpPrefix: '🏷️ Add "HomePod" in front of every switch name',
       hpPrefixHelp: 'e.g. "HomePod Dinner is ready" — easy to tell the announcement switches apart in Apple Home. Only the shown name changes: existing automations keep working.',
@@ -367,6 +402,18 @@
 
   /** Shown once after updating to a version listed here. */
   const WHATS_NEW = {
+    '2.0.0': {
+      he: [
+        '🚨 מערכת אזעקה ב-HomePod — אביזר "מערכת אזעקה" בבית של אפל עם המצבים בבית / לא בבית / לילה / כבויה, כמו של Aqara.',
+        '🚪 מתג טריגר לכל חיישן דלת, חלון או תנועה, ובוחרים באילו מצבים הוא פעיל. אוטומציה אחת פשוטה לכל חיישן — הפלאגין מחליט לבד אם להגיב.',
+        '⏱️ זמן ליציאה ולנטרול עם הכרזה קולית, ואז סירנה ב-HomePod (צפצוף + אזהרה בעוצמת קול 100) עד שמנטרלים או עד שנגמר הזמן. אפל שולחת התראה כשהאזעקה מופעלת.',
+      ],
+      en: [
+        '🚨 HomePod alarm system — an Apple Home "Security System" with Home / Away / Night / Off, like Aqara.',
+        '🚪 A trigger switch per door, window or motion sensor, active in the modes you choose. One simple automation per sensor — the plugin decides whether to react.',
+        '⏱️ Exit and entry delays with spoken countdowns, then a siren on the HomePods (beeps + warning at volume 100) until disarmed or time runs out. Apple sends an alert when the alarm is triggered.',
+      ],
+    },
     '1.9.1': {
       he: ['✏️ הכרזות האבטחה מתאימות לכל ראוטר ולכל חיישן אבטחה בבית של אפל, לא רק ל-Linksys. עדכנו את ההסבר.'],
       en: ['✏️ The security announcements work with any router or security sensor in Apple Home, not only Linksys. The explanation was updated.'],
@@ -505,7 +552,7 @@
     root.querySelectorAll('[data-ph]').forEach((el) => { el.placeholder = t(el.dataset.ph); });
     renderSpeakers(); renderPhrases(); renderVoiceSelect($('defaultVoice'), cfg.voice, false);
     renderStyleSelect($('defaultStyle'), cfg.style || 'normal', false); refreshState(); renderWebhookExample();
-    renderCartesiaList(); renderClones();
+    renderCartesiaList(); renderClones(); if (typeof renderAlarmSensors === 'function') renderAlarmSensors();
   }
   root.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
     lang = b.dataset.lang; cfg.language = lang; save(); applyLang();
@@ -876,6 +923,46 @@
   bind('aEnabled', (el) => { el.checked = !!(cfg.availability && cfg.availability.enabled); showAv(); }, (el) => { av().enabled = el.checked; showAv(); });
   bind('aInterval', (el) => { el.value = (cfg.availability && cfg.availability.intervalMinutes) || 5; },
     (el) => { const n = Math.round(Number(el.value)); av().intervalMinutes = Number.isFinite(n) ? Math.max(1, Math.min(60, n)) : 5; });
+  /* ---------- alarm system ---------- */
+  const DEFAULT_ALARM_MODES = { door: ['away', 'night'], window: ['away', 'night'], motion: ['away'] };
+  const al = () => { cfg.alarm = cfg.alarm || {}; cfg.alarm.sensors = cfg.alarm.sensors || []; return cfg.alarm; };
+  const showAlarm = () => { $('alBox').style.display = (cfg.alarm && cfg.alarm.enabled) ? '' : 'none'; };
+  function renderAlarmSensors() {
+    const list = (cfg.alarm && cfg.alarm.sensors) || [];
+    $('alSensors').innerHTML = list.map((s, i) => {
+      const modes = s.modes && s.modes.length ? s.modes : DEFAULT_ALARM_MODES[s.type || 'door'];
+      const box = (m, label) => `<label style="margin:0 6px"><input type="checkbox" data-m="${m}" ${modes.includes(m) ? 'checked' : ''}> ${esc(t(label))}</label>`;
+      return `<div class="row-flex" data-i="${i}" style="flex-wrap:wrap; gap:6px; margin-bottom:6px">
+        <input class="form-control" data-k="name" style="max-width:200px" placeholder="${esc(t('alSensorName'))}" value="${esc(s.name || '')}">
+        <select class="form-control" data-k="type" style="max-width:110px">
+          ${['door', 'window', 'motion'].map((x) => `<option value="${x}" ${(s.type || 'door') === x ? 'selected' : ''}>${esc(t('al' + x[0].toUpperCase() + x.slice(1)))}</option>`).join('')}
+        </select>
+        ${box('home', 'alHome')}${box('away', 'alAway')}${box('night', 'alNight')}
+        <label style="margin:0 6px"><input type="checkbox" data-k="delay" ${s.delay !== false ? 'checked' : ''}> ${esc(t('alDelay'))}</label>
+        <button class="btn btn-sm btn-outline-danger" data-act="del">✕</button>
+      </div>`;
+    }).join('');
+    $('alSensors').querySelectorAll('[data-i]').forEach((row) => {
+      const s = list[Number(row.dataset.i)];
+      row.querySelector('[data-k=name]').addEventListener('change', (e) => { s.name = e.target.value.trim(); save(); });
+      row.querySelector('[data-k=type]').addEventListener('change', (e) => { s.type = e.target.value; delete s.modes; save(); renderAlarmSensors(); });
+      row.querySelector('[data-k=delay]').addEventListener('change', (e) => { if (e.target.checked) delete s.delay; else s.delay = false; save(); });
+      row.querySelectorAll('[data-m]').forEach((cb) => cb.addEventListener('change', () => {
+        s.modes = [...row.querySelectorAll('[data-m]')].filter((x) => x.checked).map((x) => x.dataset.m);
+        save();
+      }));
+      row.querySelector('[data-act=del]').addEventListener('click', () => { list.splice(Number(row.dataset.i), 1); save(); renderAlarmSensors(); });
+    });
+  }
+  bind('alEnabled', (el) => { el.checked = !!(cfg.alarm && cfg.alarm.enabled); showAlarm(); }, (el) => { al().enabled = el.checked; showAlarm(); });
+  bind('alEntry', (el) => { el.value = (cfg.alarm && cfg.alarm.entryDelay) ?? 30; }, (el) => { al().entryDelay = Math.max(0, Math.min(300, Math.round(Number(el.value) || 0))); });
+  bind('alExit', (el) => { el.value = (cfg.alarm && cfg.alarm.exitDelay) ?? 30; }, (el) => { al().exitDelay = Math.max(0, Math.min(300, Math.round(Number(el.value) || 0))); });
+  bind('alSiren', (el) => { el.value = (cfg.alarm && cfg.alarm.sirenMinutes) ?? 2; }, (el) => { al().sirenMinutes = Math.max(0.25, Math.min(30, Number(el.value) || 2)); });
+  bind('alVolume', (el) => { el.value = (cfg.alarm && cfg.alarm.volume) ?? 100; $('alVolumeV').textContent = el.value; },
+    (el) => { al().volume = Number(el.value); $('alVolumeV').textContent = el.value; }, 'input');
+  $('alAdd').addEventListener('click', () => { al().sensors.push({ name: '', type: 'door' }); save(); renderAlarmSensors(); });
+  renderAlarmSensors();
+
   bind('pythonPath', (el) => { el.value = cfg.pythonPath || ''; }, (el) => { const v = el.value.trim(); if (v) cfg.pythonPath = v; else delete cfg.pythonPath; refreshState(); });
 
   /* ---------- Cartesia voices ---------- */

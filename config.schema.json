@@ -529,6 +529,134 @@
             "maximum": 60
           }
         }
+      },
+      "alarm": {
+        "title": "מערכת אזעקה | Alarm system",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "title": "הפעל מערכת אזעקה | Enable the alarm system",
+            "type": "boolean",
+            "default": false
+          },
+          "name": {
+            "title": "שם האזעקה | Alarm name",
+            "type": "string",
+            "default": "מערכת אזעקה"
+          },
+          "entryDelay": {
+            "title": "זמן לנטרול אחרי פתיחה (שניות) | Entry delay (seconds)",
+            "type": "integer",
+            "default": 30,
+            "minimum": 0,
+            "maximum": 300
+          },
+          "exitDelay": {
+            "title": "זמן ליציאה לפני דריכה ב\"לא בבית\" (שניות) | Exit delay for Away (seconds)",
+            "type": "integer",
+            "default": 30,
+            "minimum": 0,
+            "maximum": 300
+          },
+          "sirenMinutes": {
+            "title": "משך הסירנה (דקות) | Siren duration (minutes)",
+            "type": "number",
+            "default": 2,
+            "minimum": 0.25,
+            "maximum": 30
+          },
+          "volume": {
+            "title": "עוצמת קול הסירנה | Siren volume",
+            "type": "integer",
+            "default": 100,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "speakers": {
+            "title": "HomePod לאזעקה (ריק = כולם) | HomePods for the alarm (empty = all)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "language": {
+            "title": "שפת ההכרזות | Announcement language",
+            "type": "string",
+            "default": "he",
+            "oneOf": [
+              {
+                "title": "עברית | Hebrew",
+                "enum": [
+                  "he"
+                ]
+              },
+              {
+                "title": "אנגלית | English",
+                "enum": [
+                  "en"
+                ]
+              }
+            ]
+          },
+          "sensors": {
+            "title": "חיישנים | Sensors",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "title": "שם החיישן | Sensor name",
+                  "type": "string"
+                },
+                "type": {
+                  "title": "סוג | Type",
+                  "type": "string",
+                  "default": "door",
+                  "oneOf": [
+                    {
+                      "title": "דלת | Door",
+                      "enum": [
+                        "door"
+                      ]
+                    },
+                    {
+                      "title": "חלון | Window",
+                      "enum": [
+                        "window"
+                      ]
+                    },
+                    {
+                      "title": "תנועה | Motion",
+                      "enum": [
+                        "motion"
+                      ]
+                    }
+                  ]
+                },
+                "modes": {
+                  "title": "פעיל במצבים | Active in modes",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "home",
+                      "away",
+                      "night"
+                    ]
+                  }
+                },
+                "delay": {
+                  "title": "זמן לנטרול לפני סירנה | Entry delay before the siren",
+                  "type": "boolean",
+                  "default": true
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
       }
     },
     "required": [

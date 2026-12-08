@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0
+
+- 🚨 **HomePod alarm system** – an Apple Home "Security System" accessory with Home / Away / Night / Off, like the Aqara hub alarm. Turn it on in the new "Alarm system" card.
+- 🚪 **A trigger switch per sensor** – add your doors, windows and motion sensors and choose the modes each one is active in (by default: Away – everything, Night – doors and windows). Create one simple automation per sensor ("when it opens → turn on HomePod אזעקה <sensor>"); the plugin decides from the current mode whether to react.
+- ⏱️ **Exit and entry delays with spoken countdowns** – "The alarm will be armed in 30 seconds", "Please disarm within 30 seconds". Then a siren on the HomePods (urgent beeps + a warning at volume 100) for 2 minutes or until you disarm. Apple Home shows the alarm as triggered and can alert your iPhone.
+- 🔔 Urgent announcements now always start with their beeps, even right after another announcement.
+- Nothing changes for existing phrases, switches or automations; the alarm is off until you turn it on.
+
+- 🚨 **מערכת אזעקה ב-HomePod** – אביזר "מערכת אזעקה" בבית של אפל עם המצבים בבית / לא בבית / לילה / כבויה, כמו האזעקה של Aqara. מפעילים בכרטיס החדש "מערכת אזעקה".
+- 🚪 **מתג טריגר לכל חיישן** – מוסיפים דלתות, חלונות וחיישני תנועה, ובוחרים באילו מצבים כל אחד פעיל (ברירת מחדל: לא בבית – הכל, לילה – דלתות וחלונות). יוצרים אוטומציה פשוטה אחת לכל חיישן ("כשנפתח ← מדליקים HomePod אזעקה <חיישן>"), והפלאגין מחליט לבד לפי המצב אם להגיב.
+- ⏱️ **זמן ליציאה ולנטרול עם הכרזה קולית** – "האזעקה תידרך בעוד 30 שניות", "נא לנטרל תוך 30 שניות". אחר כך סירנה ב-HomePod (צפצוף דחוף + אזהרה בעוצמת קול 100) למשך 2 דקות או עד שמנטרלים. הבית של אפל מציג שהאזעקה הופעלה ויכול להתריע באייפון.
+- 🔔 הכרזות דחופות תמיד מתחילות בצפצוף, גם מיד אחרי הכרזה אחרת.
+- אין שינוי במשפטים, מתגים או אוטומציות קיימים; האזעקה כבויה עד שמפעילים אותה.
+
+
 ## 1.9.1
 
 - ✏️ **Security announcements are for any router** – the help text no longer suggests they are only for Linksys. They work with any security sensor in Apple Home (a router plugin, a network-security plugin, etc.); homebridge-linksys-velop is just one example. No code changes.

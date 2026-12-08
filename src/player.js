@@ -60,7 +60,8 @@ class Speaker {
     }
     const files = [];
     const chime = batch.map((j) => j.opts.chime).find(Boolean);
-    if (chime && Date.now() - this.lastEnd > CHIME_GAP_MS) files.push(chime);
+    // urgent announcements (alarms) always start with their beeps; normal ones share one chime per burst
+    if (chime && (batch[0].urgent || Date.now() - this.lastEnd > CHIME_GAP_MS)) files.push(chime);
     for (const j of batch) files.push(...j.files);
 
     this.running = true;
