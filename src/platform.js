@@ -339,7 +339,7 @@ class HomePodIsraelHebrewPlatform {
   /** A configured phrase (from a switch or the webhook). */
   announce(item) {
     return this.say(item.text, {
-      speakers: item.speakers, volume: item.volume, volumes: item.volumes, voice: item.voice, style: item.style, label: item.name, urgent: item.urgent,
+      speakers: item.speakers, volume: item.volume, volumes: item.volumes, voice: item.voice, style: item.style, label: item.name, urgent: item.urgent, chime: item.chime,
     });
   }
 
@@ -347,7 +347,7 @@ class HomePodIsraelHebrewPlatform {
    * Say any text.
    * @returns {Promise<{voice: string, cached: boolean, speakers: string[], failed: string[]}>}
    */
-  async say(text, { speakers, volume, volumes, voice, style, label, urgent } = {}) {
+  async say(text, { speakers, volume, volumes, voice, style, label, urgent, chime } = {}) {
     const targets = this.resolveSpeakers(speakers);
     if (!targets.length) throw new Error('no matching HomePods');
     const tag0 = label ? `"${label}"` : `"${String(text).slice(0, 40)}"`;
@@ -367,7 +367,7 @@ class HomePodIsraelHebrewPlatform {
     const restore = this.config.restoreVolume !== false;
     const opts = {
       volume, restoreVolume: restore, urgent: !!urgent, maxVolume: quiet ? quiet.volume : undefined,
-      chime: this.chimeFor(urgent) || undefined,
+      chime: this.chimeFor(urgent, chime) || undefined,
     };
     // a volume set for one HomePod wins over the phrase volume, which wins over the HomePod's default
     const perSpeaker = volumes && typeof volumes === 'object' ? volumes : {};
@@ -386,12 +386,14 @@ class HomePodIsraelHebrewPlatform {
   }
 
   /** The attention tone to play first, or null. */
-  chimeFor(urgent) {
-    const c = this.config.chime;
-    if (!c || !c.enabled) return null;
+  chimeFor(urgent, phraseChime) {
+    // a phrase can ask for a chime even when the general chime is off (true), or skip it (false)
+    if (phraseChime === false) return null;
+    const c = this.config.chime || {};
+    if (!c.enabled && phraseChime !== true) return null;
     let name = c.sound || 'dingdong';
     if (urgent) {
-      if (c.urgentSound === 'none') return null;
+      if (c.urgentSound === 'none' && phraseChime !== true) return null;
       if (!c.urgentSound || c.urgentSound === 'urgent') name = 'urgent';
     }
     try {

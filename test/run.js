@@ -455,6 +455,14 @@ exit 1
     await cp.say('רגיל', { speakers: ['מטבח'] });
     assert.strictEqual(speakCalls().pop().files.length, 1, 'no chime when disabled');
 
+    // per-phrase chime: on even when the general chime is off, or skipped
+    assert.strictEqual(cp.chimeFor(false, true) && /chime-dingdong/.test(cp.chimeFor(false, true)), true, 'phrase chime with general chime off');
+    assert.ok(/chime-urgent/.test(cp.chimeFor(true, true)), 'urgent phrase chime → urgent beeps');
+    assert.strictEqual(cp.chimeFor(false), null, 'no phrase chime and general off → none');
+    cp.config = { ...cp.config, chime: { enabled: true } };
+    assert.strictEqual(cp.chimeFor(false, false), null, 'phrase can skip the chime');
+    cp.config = { ...cp.config, chime: { enabled: false } };
+
     // separate volume per HomePod: the per-HomePod value wins, others use the phrase volume
     fs.rmSync(callsLog, { force: true });
     await cp.announce({ text: 'רגיל', speakers: ['מטבח', 'חדר שינה הורים'], volume: 60, volumes: { 'מטבח': 30 } });

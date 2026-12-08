@@ -160,6 +160,7 @@
     <div class="muted" style="margin-bottom:8px" data-t="phrasesHelp"></div>
     <div id="phrases"></div>
     <button id="addPhraseBtn" class="btn btn-primary btn-sm" data-t="addPhrase"></button>
+    <button id="addSecurityBtn" class="btn btn-outline-primary btn-sm" data-t="addSecurity" style="margin-inline-start:6px"></button>
     <div class="form-check" style="margin-top:12px">
       <input id="groupSwitches" type="checkbox" class="form-check-input">
       <label for="groupSwitches" class="form-check-label" data-t="groupSwitches"></label>
@@ -291,6 +292,8 @@
       aEnabled: '📡 חיישן "מחובר" לכל הום פוד', aEvery: 'בדיקה כל (דקות):',
       aHelp: 'בבית של אפל יופיע חיישן מגע לכל הום פוד: סגור = מחובר, פתוח = לא זמין. אפשר לבנות עליו התראה או אוטומציה.',
       urgent: '🚨 דחוף', urgentHelp: 'קופץ לראש התור ומושמע גם בשעות שקט',
+      chimeAlways: '🔔 צליל פתיחה', chimeAlwaysHelp: 'צליל לפני המשפט, גם אם הצליל הכללי כבוי',
+      addSecurity: '🛡️ הוסף הכרזות אבטחה', securityAdded: 'נוספו הכרזות אבטחה:', securityNone: 'הכרזות האבטחה כבר קיימות',
       chimeSample: 'שלום, זו בדיקת צליל.',
       wnTitle: '🎉 מה חדש בגרסה', wnOk: 'הבנתי',
     },
@@ -355,6 +358,8 @@
       aEnabled: '📡 "Connected" sensor for each HomePod', aEvery: 'Check every (minutes):',
       aHelp: 'Apple Home gets a contact sensor per HomePod: closed = connected, open = unavailable. Use it for a notification or an automation.',
       urgent: '🚨 Urgent', urgentHelp: 'Jumps the queue and plays even during quiet hours',
+      chimeAlways: '🔔 Chime', chimeAlwaysHelp: 'Play the chime before this phrase, even when the general chime is off',
+      addSecurity: '🛡️ Add security announcements', securityAdded: 'Security announcements added:', securityNone: 'The security announcements are already there',
       chimeSample: 'Hello, this is a chime test.',
       wnTitle: '🎉 What\'s new in version', wnOk: 'Got it',
     },
@@ -362,6 +367,20 @@
 
   /** Shown once after updating to a version listed here. */
   const WHATS_NEW = {
+    '1.9.0': {
+      he: [
+        '🔔 צליל פתיחה לכל משפט — מסמנים "צליל פתיחה" ליד משפט, והוא יתחיל בצליל גם אם הצליל הכללי כבוי. במשפט דחוף זה צפצוף הדחוף.',
+        '🛡️ הכרזות אבטחה מוכנות — כפתור "הוסף הכרזות אבטחה" מוסיף 5 הכרזות לחיישני האבטחה של פלאגין Linksys Velop (התחזות לראוטר, סריקת רשת, שינוי הגדרות, שרת כתובות זר, מכשיר לא מוכר). ארבע הראשונות דחופות ועם צליל, בקול כרוז רציני.',
+      ],
+      en: [
+        '🔔 Chime per phrase — tick "Chime" next to a phrase and it starts with a chime even when the general chime is off (urgent beeps for urgent phrases).',
+        '🛡️ Ready-made security announcements — "Add security announcements" adds 5 phrases for the security sensors of the Linksys Velop plugin (router impersonation, network scan, settings changed, rogue DHCP server, unknown device). The first four are urgent, with a chime, in a serious announcer voice.',
+      ],
+    },
+    '1.8.1': {
+      he: ['✅ תמיכה ב-Node.js 26. אין שינוי בפלאגין עצמו.'],
+      en: ['✅ Node.js 26 support. Nothing changed in the plugin itself.'],
+    },
     '1.8.0': {
       he: [
         '🏷️ "HomePod" בתחילת שם כל מתג — למשל "HomePod השואב עצר", כדי שקל להבדיל בין מתגי ההכרזות למתגים אחרים. פועל כברירת מחדל, ואפשר לכבות ב"הגדרות כלליות". רק השם שמוצג משתנה — האוטומציות הקיימות ממשיכות לעבוד.',
@@ -621,14 +640,15 @@
     return list.map((s) => ({ name: s.name, host: s.host, id: s.id, volume: s.volume }));
   }
   /** Same rule as the plugin (src/platform.js chimeFor). */
-  function chimeName(urgent) {
-    const c = cfg.chime;
-    if (!c || !c.enabled) return null;
-    if (urgent && c.urgentSound === 'none') return null;
+  function chimeName(urgent, phraseChime) {
+    if (phraseChime === false) return null;
+    const c = cfg.chime || {};
+    if (!c.enabled && phraseChime !== true) return null;
+    if (urgent && c.urgentSound === 'none' && phraseChime !== true) return null;
     if (urgent && (!c.urgentSound || c.urgentSound === 'urgent')) return 'urgent';
     return c.sound || 'dingdong';
   }
-  async function playTest(text, voice, names, volume, btn, style, urgent, volumes) {
+  async function playTest(text, voice, names, volume, btn, style, urgent, volumes, phraseChime) {
     if (!cfg.speakers.length) return homebridge.toast.warning(t('errNoSpeaker'));
     if (!String(text || '').trim()) return homebridge.toast.warning(t('errEmpty'));
     const label = btn.textContent;
@@ -636,7 +656,7 @@
     try {
       const r = await homebridge.request('/test', {
         text, voice: voice || cfg.voice, style: style || cfg.style, speakers: speakerObjs(names), volume, volumes,
-        tts: ttsBlock(), restoreVolume: cfg.restoreVolume !== false, chime: chimeName(urgent),
+        tts: ttsBlock(), restoreVolume: cfg.restoreVolume !== false, chime: chimeName(urgent, phraseChime),
       });
       if (r.requested) homebridge.toast.warning(`${t('fellBack')} ${r.voice}\n${r.fallbackReason || ''}`);
       else homebridge.toast.success(`${t('played')} (${r.voice})`);
@@ -685,6 +705,7 @@
             <input type="range" min="0" max="100" data-k="volume" value="${esc(p.volume ?? 50)}" ${p.volume !== undefined && p.volume !== null ? '' : 'disabled'}>
             <span data-volv>${esc(p.volume ?? '')}</span>
             <label style="margin:0; margin-inline-start:10px" title="${esc(t('urgentHelp'))}"><input type="checkbox" data-k="urgent" ${p.urgent ? 'checked' : ''}> ${esc(t('urgent'))}</label>
+            <label style="margin:0; margin-inline-start:10px" title="${esc(t('chimeAlwaysHelp'))}"><input type="checkbox" data-k="chimeAlways" ${p.chime === true ? 'checked' : ''}> ${esc(t('chimeAlways'))}</label>
           </div>
           <div class="row-flex">
             <button class="btn btn-sm btn-outline-primary" data-act="test">${esc(t('test'))}</button>
@@ -757,12 +778,44 @@
       renderPer();
       el.querySelectorAll('[data-sp]').forEach((cb) => cb.addEventListener('change', renderPer));
       const urg = el.querySelector('[data-k=urgent]');
+      const chA = el.querySelector('[data-k=chimeAlways]');
+      chA.addEventListener('change', () => { if (chA.checked) p.chime = true; else delete p.chime; save(); });
       urg.addEventListener('change', () => { if (urg.checked) p.urgent = true; else delete p.urgent; el.classList.toggle('urgent', urg.checked); save(); });
       el.classList.toggle('urgent', !!p.urgent);
       el.querySelector('[data-act=del]').addEventListener('click', () => { cfg.phrases.splice(i, 1); save(); renderPhrases(); });
-      el.querySelector('[data-act=test]').addEventListener('click', (e) => playTest(p.text, p.voice, p.speakers, p.volume, e.target, p.style, p.urgent, p.volumes));
+      el.querySelector('[data-act=test]').addEventListener('click', (e) => playTest(p.text, p.voice, p.speakers, p.volume, e.target, p.style, p.urgent, p.volumes, p.chime));
     });
   }
+  // Ready-made network security announcements (made for the security sensors of homebridge-linksys-velop)
+  const SECURITY_PACK = {
+    he: [
+      ['אבטחה התחזות לראוטר', 'אזהרת אבטחה. מכשיר מתחזה לראוטר. ייתכן שמישהו מאזין לרשת בבית.', true],
+      ['אבטחה סריקת רשת', 'אזהרת אבטחה. מכשיר ברשת סורק את הבית ומחפש פרצה.', true],
+      ['אבטחה הגדרות ראוטר השתנו', 'שימו לב. הגדרות האבטחה של הראוטר השתנו.', true],
+      ['אבטחה שרת כתובות זר', 'אזהרת אבטחה. שרת כתובות זר פועל ברשת הבית.', true],
+      ['אבטחה מכשיר לא מוכר', 'שימו לב. מכשיר לא מוכר התחבר לרשת הבית.', false],
+    ],
+    en: [
+      ['Security router impersonation', 'Security warning. A device is pretending to be the router. Someone may be listening to the home network.', true],
+      ['Security network scan', 'Security warning. A device on the network is scanning the home for a weakness.', true],
+      ['Security router settings changed', 'Attention. The router security settings have changed.', true],
+      ['Security rogue DHCP server', 'Security warning. A foreign address server is running on the home network.', true],
+      ['Security unknown device', 'Attention. An unknown device joined the home network.', false],
+    ],
+  };
+  $('addSecurityBtn').addEventListener('click', () => {
+    const taken = new Set(cfg.phrases.map((p) => switchName(p.name || p.text || '')));
+    const added = [];
+    for (const [name, text, urgent] of SECURITY_PACK[lang] || SECURITY_PACK.he) {
+      if (taken.has(switchName(name))) continue;
+      const p = { name, text, style: 'announcer' };
+      if (urgent) { p.urgent = true; p.chime = true; }
+      cfg.phrases.push(p); added.push(name);
+    }
+    save(); renderPhrases();
+    if (added.length) homebridge.toast.success(`${t('securityAdded')} ${added.length}`);
+    else homebridge.toast.info(t('securityNone'));
+  });
   $('addPhraseBtn').addEventListener('click', () => {
     const fresh = { text: '' };
     newPhrases.add(fresh);

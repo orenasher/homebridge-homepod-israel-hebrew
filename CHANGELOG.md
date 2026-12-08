@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0
+
+- 🔔 **Chime per phrase** – tick "Chime" next to a phrase and it starts with a chime even when the general chime is off (urgent phrases get the urgent beeps). Config: `"chime": true` on the phrase.
+- 🛡️ **Ready-made security announcements** – the new "Add security announcements" button adds 5 phrases made for the security sensors of homebridge-linksys-velop: router impersonation, network scan, router security settings changed, rogue DHCP server (all four urgent, with a chime) and unknown device. They use the serious "Announcer" style, and their switch names start with "Security" / "אבטחה". Existing phrases and switches are not touched.
+- 🔔 **צליל פתיחה לכל משפט** – מסמנים "צליל פתיחה" ליד משפט, והוא יתחיל בצליל גם אם הצליל הכללי כבוי (במשפט דחוף – צפצוף דחוף).
+- 🛡️ **הכרזות אבטחה מוכנות** – כפתור חדש, "הוסף הכרזות אבטחה", מוסיף 5 משפטים לחיישני האבטחה של homebridge-linksys-velop: התחזות לראוטר, סריקת רשת, שינוי הגדרות האבטחה של הראוטר, שרת כתובות זר (ארבעתם דחופים ועם צליל) ומכשיר לא מוכר. בקול "כרוז רשמי" רציני, ושמות המתגים מתחילים ב"אבטחה". משפטים ומתגים קיימים לא משתנים.
+
+
 ## 1.8.1
 
 - ✅ **Node.js 26 support** – the plugin is now marked compatible with Node 26 in Homebridge UI. No code changes.

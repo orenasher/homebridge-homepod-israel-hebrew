@@ -108,6 +108,7 @@ function startWebhook(platform, cfg, log) {
           volume: params.volume ?? item.volume,
           volumes: params.volume !== undefined ? undefined : item.volumes,
           urgent: params.urgent !== undefined ? isTrue(params.urgent) : item.urgent,
+          chime: item.chime,
         });
       } else {
         return send(res, 404, { ok: false, error: 'unknown path — use /say, /announce or /status' });

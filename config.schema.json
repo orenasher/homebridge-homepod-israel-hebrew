@@ -169,6 +169,11 @@
               "type": "boolean",
               "default": false,
               "description": "קופץ לראש התור, מושמע גם בשעות שקט | Jumps the queue and plays even during quiet hours"
+            },
+            "chime": {
+              "title": "צליל פתיחה תמיד | Always chime",
+              "type": "boolean",
+              "description": "צליל לפני המשפט גם אם הצליל הכללי כבוי | Play the chime before this phrase even when the general chime is off"
             }
           },
           "required": [
