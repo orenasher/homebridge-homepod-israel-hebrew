@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- 💬 **Join the Apple Home Israel community on WhatsApp** – links to the WhatsApp community and channel now appear at the top of the settings screen and in the guide. Get help with setup, ask questions and be the first to hear about new plugins and updates. Nothing changes in how the plugin works.
+- 💬 **הצטרפו לקהילת בית חכם – Apple Home Israel בוואטסאפ** – קישורים לקהילה ולערוץ בוואטסאפ מופיעים עכשיו בראש מסך ההגדרות ובמדריך. מקבלים עזרה בהתקנה, שואלים שאלות ושומעים ראשונים על פלאגינים חדשים ועדכונים. בפעולת הפלאגין לא השתנה כלום.
+
 ## 2.0.0
 
 - 🚨 **HomePod alarm system** – an Apple Home "Security System" accessory with Home / Away / Night / Off, like the Aqara hub alarm. Turn it on in the new "Alarm system" card.
