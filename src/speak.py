@@ -10,12 +10,41 @@ Prints one JSON line. Exit codes: 0 ok, 2 bad input, 3 pyatv missing, 4 device n
 """
 import asyncio
 import json
+import os
 import sys
+import wave
 
 
 def out(obj):
     sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
     sys.stdout.flush()
+
+
+TAIL_SECONDS = 1.5
+
+
+def tail_silence(files):
+    """A short silent WAV played after the announcement.
+
+    AirPlay ends the session as soon as the last audio is sent, while the HomePod may still be
+    playing what it buffered — and the volume is set back right then. Without a pad the last word
+    or two can be cut off or played at the old volume. With it, only silence is affected.
+    """
+    try:
+        folder = os.path.dirname(os.path.abspath(files[-1]))
+        path = os.path.join(folder, f"tail-silence-{TAIL_SECONDS}s-v1.wav")
+        if not os.path.exists(path):
+            rate = 44100
+            tmp = f"{path}.{os.getpid()}.tmp"
+            with wave.open(tmp, "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(rate)
+                w.writeframes(b"\x00\x00" * int(rate * TAIL_SECONDS))
+            os.replace(tmp, path)
+        return path
+    except Exception:
+        return None
 
 
 try:
@@ -117,6 +146,13 @@ async def speak_reply(args, cache=None):
                         warnings.append(f"skipped {file}: {exc2}")
                         continue
                     raise SpeakError({"ok": False, "error": f"playback failed: {exc2}", "warnings": warnings}, 5)
+        # Silence at the end, so the last words are never cut off (see tail_silence).
+        pad = tail_silence(files) if files else None
+        if pad:
+            try:
+                await atv.stream.stream_file(pad)
+            except Exception as exc:
+                warnings.append(f"tail silence: {exc}")
         if previous is not None and volume is not None and abs(previous - float(volume)) > 0.5:
             try:
                 await atv.audio.set_volume(previous)

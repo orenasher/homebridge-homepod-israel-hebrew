@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.4
+
+- 🗣️ **The last words are no longer cut off** – sometimes a HomePod stopped a moment too early and the end of the sentence was lost (for example "Ori is leaving" instead of "Ori is leaving the home area"). Every announcement now ends with 1.5 seconds of silence, so if anything is cut, it is only the silence. The volume also goes back to its previous level only after the words have finished.
+- Voices, audio files, settings and switches stay exactly the same.
+
+- 🗣️ **סוף המשפט כבר לא נחתך** – לפעמים ה-HomePod הפסיק לנגן רגע מוקדם מדי והמילים האחרונות הלכו לאיבוד (למשל "אורי עוזב" במקום "אורי עוזב את אזור הבית"). עכשיו כל הכרזה מסתיימת ב-1.5 שניות של שקט, כך שאם משהו נחתך – זה רק השקט. גם עוצמת הקול חוזרת לקודמת רק אחרי שהמילים הסתיימו.
+- הקולות, קבצי הקול, ההגדרות והמתגים נשארים בדיוק אותו דבר.
+
 ## 2.0.3
 
 - 💾 **Homebridge backups can be restored again** – the voice engine (about 75 MB) and the generated audio files went into every Homebridge backup and made it bigger than the 25 MB that Homebridge can restore ("Backup file exceeds maximum restore file size"). They now live in folders that Homebridge leaves out of backups (`.venv` and `.cache`), so the plugin adds almost nothing to your backup.
