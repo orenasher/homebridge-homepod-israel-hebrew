@@ -14,7 +14,7 @@ const path = require('path');
 const { PyatvEnv } = require('./pyatv-engine');
 const { TtsService } = require('./tts');
 const { Speaker } = require('./player');
-const { CACHE_DIR } = require('./platform');
+const { audioDir } = require('./platform');
 
 const log = { info: console.log, warn: console.warn, error: console.error, debug: () => {} };
 
@@ -47,7 +47,7 @@ function loadConfig(file) {
     const wanted = names ? names.split(',').map((s) => s.trim()) : [];
     const speakers = (cfg.speakers || []).filter((s) => !wanted.length || wanted.includes(s.name));
     if (!speakers.length) throw new Error('no HomePods configured in config.json');
-    const tts = new TtsService(cfg.tts || {}, path.join(path.dirname(configFile), CACHE_DIR), log);
+    const tts = new TtsService(cfg.tts || {}, audioDir(path.dirname(configFile)), log);
     const audio = await tts.getAudio(text, voice || cfg.voice, style || cfg.style);
     console.log(`voice: ${audio.voice}${audio.cached ? ' (cached)' : ''}`);
     await engine.ensure();

@@ -55,8 +55,9 @@ Type a sentence → it becomes a switch in Apple Home → turn it on and the Hom
 ## Independence & backup
 
 - The plugin **installs and maintains its own AirPlay engine** (pyatv) in a private environment with pinned, known-good versions. No commands to run.
-- **Settings** live in the Homebridge config and **audio files** in the Homebridge storage folder — both are part of the Homebridge **backup**.
-- Restore Homebridge from a backup and everything comes back; the voice engine rebuilds itself on first start.
+- **Settings** live in the Homebridge config, so they are part of the Homebridge **backup**.
+- The voice engine and the generated audio are kept in folders that Homebridge leaves out of backups (`.venv` and `.cache`), so the plugin keeps your backup small enough to restore (Homebridge restores up to 25 MB).
+- Restore Homebridge from a backup and everything comes back; the voice engine rebuilds itself on first start (a few minutes, one time) and the audio for your phrases is recreated in the background.
 
 ---
 

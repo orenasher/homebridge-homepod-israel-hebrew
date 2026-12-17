@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const { TtsService } = require('./tts');
 const { Speaker } = require('./player');
@@ -12,6 +13,35 @@ const { Alarm } = require('./alarm');
 const PLUGIN_NAME = 'homebridge-homepod-israel-hebrew';
 const PLATFORM_NAME = 'HomePodIsraelHebrew';
 const CACHE_DIR = 'homepod-israel-hebrew-cache';
+// Generated audio and chimes go in a ".cache" folder inside CACHE_DIR: Homebridge backups skip
+// folders with that name, so they stay small enough to restore. The audio is recreated on its own.
+const AUDIO_DIR = '.cache';
+
+/** Folder for generated audio and chimes. */
+function audioDir(storagePath) {
+  return path.join(storagePath, CACHE_DIR, AUDIO_DIR);
+}
+
+/** Up to 2.0.2 audio files were directly in CACHE_DIR (and in every backup). Move them in. */
+function moveAudioIntoCache(storagePath, log) {
+  const from = path.join(storagePath, CACHE_DIR);
+  const to = audioDir(storagePath);
+  let moved = 0;
+  try {
+    fs.mkdirSync(to, { recursive: true });
+    for (const ent of fs.readdirSync(from, { withFileTypes: true })) {
+      if (!ent.isFile()) continue;
+      try {
+        fs.renameSync(path.join(from, ent.name), path.join(to, ent.name));
+        moved++;
+      } catch { /* keep going */ }
+    }
+  } catch (err) {
+    log.debug(`Could not prepare the audio folder: ${err.message}`);
+  }
+  if (moved) log.info(`Moved ${moved} audio files to ${to} — they are no longer part of Homebridge backups.`);
+  return moved;
+}
 const DEFAULT_GROUP_NAME = 'קבצי הקול שלי';
 /** Seconds during which repeated triggers of one phrase are ignored (0 = only while playing). */
 function repeatGuardMs(config) {
@@ -83,7 +113,8 @@ class HomePodIsraelHebrewPlatform {
 
   async setup() {
     const cfg = this.config;
-    this.tts = new TtsService(cfg.tts || {}, path.join(this.api.user.storagePath(), CACHE_DIR), this.log);
+    moveAudioIntoCache(this.api.user.storagePath(), this.log);
+    this.tts = new TtsService(cfg.tts || {}, audioDir(this.api.user.storagePath()), this.log);
     this.engine = new PyatvEnv(this.log, { pythonPath: cfg.pythonPath, storagePath: this.api.user.storagePath() });
 
     for (const s of cfg.speakers || []) {
@@ -405,7 +436,7 @@ class HomePodIsraelHebrewPlatform {
       if (!c.urgentSound || c.urgentSound === 'urgent') name = 'urgent';
     }
     try {
-      return chimeFile(path.join(this.api.user.storagePath(), CACHE_DIR), name);
+      return chimeFile(audioDir(this.api.user.storagePath()), name);
     } catch (err) {
       this.log.warn(`Could not prepare the chime: ${err.message}`);
       return null;
@@ -439,4 +470,4 @@ function switchName(text) {
   return s || 'Announcement';
 }
 
-module.exports = { HomePodIsraelHebrewPlatform, PLUGIN_NAME, PLATFORM_NAME, CACHE_DIR, switchName, quietNow };
+module.exports = { HomePodIsraelHebrewPlatform, PLUGIN_NAME, PLATFORM_NAME, CACHE_DIR, audioDir, moveAudioIntoCache, switchName, quietNow };

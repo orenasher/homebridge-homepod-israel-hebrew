@@ -3,8 +3,9 @@
 /*
  * Self-managed pyatv: the plugin creates its own private Python environment with pinned,
  * known-good versions, so it never depends on anything installed by hand or by another plugin.
- * It lives outside the Homebridge storage folder (it is rebuilt automatically, so it does not
- * need to be in backups).
+ * It lives in the Homebridge storage folder, in a folder named ".venv": Homebridge backups skip
+ * folders with that name, so the engine (about 75 MB) does not make backups too big to restore.
+ * After a restore it is rebuilt automatically on first start.
  */
 
 const { execFile, spawn } = require('child_process');
@@ -42,6 +43,10 @@ function executable(p) {
 
 const ENGINE_DIR = 'homepod-israel-hebrew-engine';
 const DEFAULT_STORAGE = '/var/lib/homebridge';
+// Homebridge UI leaves any folder named ".venv" out of its backups.
+const VENV_DIR = '.venv';
+// Versions up to 2.0.2 used "venv", which went into backups and made them too big to restore.
+const OLD_VENV_DIR = 'venv';
 
 /* Versions before 1.4.0 kept the engine in ~/.homepod-israel-hebrew. It now lives in the
    Homebridge storage directory; once the new one is ready, remove the old copy. */
@@ -65,7 +70,8 @@ class PyatvEnv {
   constructor(log, opts = {}) {
     this.log = log;
     this.baseDir = opts.baseDir || path.join(opts.storagePath || DEFAULT_STORAGE, ENGINE_DIR);
-    this.venv = path.join(this.baseDir, 'venv');
+    this.venv = path.join(this.baseDir, VENV_DIR);
+    this.oldVenv = path.join(this.baseDir, OLD_VENV_DIR);
     this.stamp = path.join(this.baseDir, 'installed.txt');
     this.override = opts.pythonPath || '';
     this.installing = null;
@@ -152,10 +158,46 @@ class PyatvEnv {
     }
     try {
       fs.writeSync(fd, String(process.pid));
-      await this.doInstall();
+      if (!(await this.adoptOldVenv())) await this.doInstall();
+      this.removeOldVenv();
     } finally {
       fs.closeSync(fd);
       fs.rmSync(lock, { force: true });
+    }
+  }
+
+  /*
+   * Up to 2.0.2 the engine was in "venv". Renaming it to ".venv" keeps the same, already
+   * installed engine (no reinstall, no download) and takes it out of Homebridge backups.
+   * If the moved engine does not answer, the normal install runs instead.
+   */
+  async adoptOldVenv() {
+    if (this.override || !fs.existsSync(this.oldVenv) || fs.existsSync(this.venv)) return false;
+    try {
+      fs.renameSync(this.oldVenv, this.venv);
+    } catch (err) {
+      this.log.debug(`Could not move ${this.oldVenv}: ${err.message}`);
+      return false;
+    }
+    try {
+      if (fs.readFileSync(this.stamp, 'utf8').trim() !== STAMP_VALUE) return false;
+      const check = await this.helperOnce({ cmd: 'check' }, 60000);
+      this.log.info(`Voice engine moved to ${this.venv} — it is no longer part of Homebridge backups `
+        + `(pyatv ${check.pyatv}).`);
+      return true;
+    } catch (err) {
+      this.log.debug(`Moved engine did not answer (${err.message}) — installing it again.`);
+      return false;
+    }
+  }
+
+  removeOldVenv() {
+    if (this.override || !fs.existsSync(this.oldVenv)) return;
+    try {
+      fs.rmSync(this.oldVenv, { recursive: true, force: true });
+      this.log.info(`Removed the old voice engine folder ${this.oldVenv}.`);
+    } catch (err) {
+      this.log.debug(`Could not remove ${this.oldVenv}: ${err.message}`);
     }
   }
 
@@ -332,4 +374,4 @@ function lastLine(err) {
   return text.split('\n').filter(Boolean).slice(-2).join(' ').slice(0, 400);
 }
 
-module.exports = { PyatvEnv, REQUIREMENTS, ENGINE_DIR };
+module.exports = { PyatvEnv, REQUIREMENTS, ENGINE_DIR, VENV_DIR };

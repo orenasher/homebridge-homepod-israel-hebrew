@@ -7,7 +7,7 @@ const { PyatvEnv } = require('../src/pyatv-env');
 const { TtsService } = require('../src/tts');
 const { Speaker } = require('../src/player');
 const { listVoices, listStyles } = require('../src/voices');
-const { CACHE_DIR } = require('../src/platform');
+const { audioDir } = require('../src/platform');
 const { listCartesiaVoices, createElevenLabsClone } = require('../src/providers');
 const { chimeFile } = require('../src/chime');
 const { version } = require('../package.json');
@@ -81,10 +81,10 @@ const quietLog = {
           if (!text) throw new Error('empty text');
           const speakers = (body.speakers || []).filter((s) => s && (s.host || s.id));
           if (!speakers.length) throw new Error('no HomePod selected');
-          const tts = new TtsService(body.tts || {}, path.join(this.homebridgeStoragePath, CACHE_DIR), quietLog);
+          const tts = new TtsService(body.tts || {}, audioDir(this.homebridgeStoragePath), quietLog);
           const audio = await tts.getAudio(text, body.voice, body.style);
           const files = [audio.file];
-          const chime = body.chime ? chimeFile(path.join(this.homebridgeStoragePath, CACHE_DIR), body.chime) : null;
+          const chime = body.chime ? chimeFile(audioDir(this.homebridgeStoragePath), body.chime) : null;
           if (chime) files.unshift(chime);
           await this.engine.ensure();
           const results = await Promise.allSettled(speakers.map((s) => new Speaker(s, this.engine, quietLog)

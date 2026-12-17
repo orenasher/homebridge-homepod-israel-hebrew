@@ -233,6 +233,35 @@ exit 1
   await engine.ensure();
   assert.strictEqual(engine.status(), 'ready');
   await Promise.all([engine.ensure(), engine.ensure()]);
+  assert.ok(engine.venv.endsWith(`${path.sep}.venv`), 'engine is in .venv (skipped by Homebridge backups)');
+
+  // 7a. upgrade from 2.0.2: the old "venv" is renamed to ".venv" — no reinstall
+  {
+    const base = path.join(tmp, 'env-old');
+    const e2 = new PyatvEnv(log, { baseDir: base });
+    fs.mkdirSync(path.join(base, 'venv', 'bin'), { recursive: true });
+    fs.copyFileSync(fakePython, path.join(base, 'venv', 'bin', 'python'));
+    fs.chmodSync(path.join(base, 'venv', 'bin', 'python'), 0o755);
+    fs.writeFileSync(e2.stamp, fs.readFileSync(engine.stamp));
+    let installed = false;
+    e2.doInstall = async () => { installed = true; };
+    await e2.ensure();
+    assert.strictEqual(installed, false, 'old engine reused, not reinstalled');
+    assert.ok(fs.existsSync(path.join(base, '.venv', 'bin', 'python')) && !fs.existsSync(path.join(base, 'venv')));
+    assert.strictEqual(e2.status(), 'ready');
+  }
+
+  // 7a2. old audio files move into the .cache folder
+  {
+    const { moveAudioIntoCache, audioDir, CACHE_DIR } = require('../src/platform');
+    const st = path.join(tmp, 'store-old');
+    fs.mkdirSync(path.join(st, CACHE_DIR), { recursive: true });
+    fs.writeFileSync(path.join(st, CACHE_DIR, 'edge-abc.mp3'), 'x'.repeat(300));
+    assert.strictEqual(moveAudioIntoCache(st, log), 1);
+    assert.ok(fs.existsSync(path.join(audioDir(st), 'edge-abc.mp3')));
+    assert.ok(audioDir(st).endsWith(`${path.sep}.cache`));
+    assert.strictEqual(moveAudioIntoCache(st, log), 0, 'nothing to move the second time');
+  }
   process.env.PATH = oldPath;
   void realHelper; void execFile;
 

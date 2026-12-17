@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.3
+
+- 💾 **Homebridge backups can be restored again** – the voice engine (about 75 MB) and the generated audio files went into every Homebridge backup and made it bigger than the 25 MB that Homebridge can restore ("Backup file exceeds maximum restore file size"). They now live in folders that Homebridge leaves out of backups (`.venv` and `.cache`), so the plugin adds almost nothing to your backup.
+- ✅ **Nothing changes in how it sounds or works** – same voices, same engine, same settings and switches. The engine you already have is moved, not reinstalled, and your existing audio files are kept.
+- 🔁 After restoring from a backup, the plugin rebuilds the voice engine by itself (a few minutes, one time) and recreates the audio for your phrases in the background.
+
+- 💾 **אפשר שוב לשחזר גיבוי של Homebridge** – מנוע הקול (כ-75MB) וקבצי הקול שנוצרו נכנסו לכל גיבוי של Homebridge והגדילו אותו מעבר ל-25MB, הגודל המקסימלי ש-Homebridge יכול לשחזר ("Backup file exceeds maximum restore file size"). עכשיו הם נשמרים בתיקיות ש-Homebridge משאיר מחוץ לגיבוי (`.venv` ו-`.cache`), כך שהפלאגין כמעט לא מוסיף לגודל הגיבוי.
+- ✅ **שום דבר לא משתנה בקול או בפעולה** – אותם קולות, אותו מנוע, אותן הגדרות ואותם מתגים. המנוע הקיים מועבר ולא מותקן מחדש, וקבצי הקול הקיימים נשמרים.
+- 🔁 אחרי שחזור מגיבוי, הפלאגין בונה את מנוע הקול מחדש לבד (כמה דקות, פעם אחת) ויוצר מחדש ברקע את הקול של המשפטים שלכם.
+
 ## 2.0.2
 
 - 📢 **A new look for the community links** – a fresh banner at the top of the settings screen and in the guide, led by the **Apple Home Israel WhatsApp channel** (new plugins and updates are posted there first), plus the WhatsApp community, the Facebook group and page, and Telegram. Nothing changes in how the plugin works.
