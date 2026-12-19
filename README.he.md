@@ -3,6 +3,7 @@
 <p align="center"><img src="assets/icon.png" width="140" alt="HomePod Israel Hebrew"></p>
 
 <p align="center">
+  <a href="https://github.com/homebridge/homebridge/wiki/Verified-Plugins"><img src="https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat" alt="verified-by-homebridge" /></a>
   <a href="https://www.npmjs.com/package/homebridge-homepod-israel-hebrew"><img src="https://img.shields.io/npm/v/homebridge-homepod-israel-hebrew?color=F99211" /></a>
   <a href="https://paypal.me/orenasher"><img src="https://img.shields.io/badge/תרומה-PayPal-red" /></a>
 </p>
@@ -69,7 +70,7 @@
 ממשק Homebridge → **Plugins** → מחפשים **homebridge-homepod-israel-hebrew** → **Install**.
 
 ### שלב 2 — מנוע הקול
-פותחים את הגדרות הפלאגין (⚙️). למעלה מופיע מצב מנוע הקול:
+בהפעלה הראשונה של Homebridge אחרי הגדרת הפלאגין, הפלאגין מתקין את מנוע הקול **בעצמו**: הוא מוריד את **pyatv (כ-75MB)** לתיקייה בתוך תיקיית Homebridge (`homepod-israel-hebrew-engine`). שום דבר לא מותקן במערכת עצמה. זה לוקח כמה דקות, פעם אחת בלבד. אפשר גם להתחיל את ההתקנה ידנית: פותחים את הגדרות הפלאגין (⚙️). למעלה מופיע מצב מנוע הקול:
 - **"מנוע הקול מוכן ✓"** — אפשר להמשיך.
 - **"מנוע הקול לא מותקן"** — לוחצים **"התקן מנוע קול"** ומחכים כמה דקות (פעם אחת בלבד).
 
@@ -238,7 +239,7 @@
 
 ## Webhook — כל טקסט מקיצורים באייפון
 
-מפעילים ב-**"Webhook"** בהגדרות, וקובעים פורט (ברירת מחדל `8095`) וטוקן.
+מפעילים ב-**"Webhook"** בהגדרות (פורט ברירת מחדל `8095`). כשמפעילים, נוצר טוקן אוטומטית (או לוחצים **🔑 צור טוקן**). **תמיד להשאיר טוקן:** בלעדיו, כל מי שמחובר לרשת שלך יכול לגרום ל-HomePod לדבר.
 
 </div>
 

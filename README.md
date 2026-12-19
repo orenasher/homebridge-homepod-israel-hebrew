@@ -1,6 +1,7 @@
 <p align="center"><img src="assets/icon.png" width="140" alt="HomePod Israel Hebrew"></p>
 
 <p align="center">
+  <a href="https://github.com/homebridge/homebridge/wiki/Verified-Plugins"><img src="https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat" alt="verified-by-homebridge" /></a>
   <a href="https://www.npmjs.com/package/homebridge-homepod-israel-hebrew"><img src="https://img.shields.io/npm/v/homebridge-homepod-israel-hebrew?color=F99211" /></a>
   <a href="https://paypal.me/orenasher"><img src="https://img.shields.io/badge/donate-PayPal-red" /></a>
 </p>
@@ -64,7 +65,7 @@ Type a sentence → it becomes a switch in Apple Home → turn it on and the Hom
 ## Step-by-step setup
 
 1. **Install** — Homebridge UI → **Plugins** → search **homebridge-homepod-israel-hebrew** → **Install**.
-2. **Voice engine** — open the plugin settings (⚙️). If the badge says *"Voice engine not installed"*, tap **Install voice engine** and wait a few minutes (one time).
+2. **Voice engine** — the first time Homebridge starts with the plugin set up, the plugin installs its voice engine **by itself**: it downloads **pyatv (about 75 MB)** into a folder inside the Homebridge storage folder (`homepod-israel-hebrew-engine`). Nothing is installed system-wide. This takes a few minutes, one time. You can also start it yourself: open the plugin settings (⚙️) and, if the badge says *"Voice engine not installed"*, tap **Install voice engine**.
 3. **Add HomePods** — tap **🔍 Find HomePods**, then **Add** next to each. Rename them and set a default volume if you like. Tip: give each HomePod a fixed IP in your router.
 4. **Write phrases** — tap **➕ Add phrase**. Type the text, tick **who speaks** (none ticked = all), pick a voice, optionally a custom volume, and tap **▶️ Play now** to hear it.
 5. **Save** and restart Homebridge. The switches appear in Apple Home.
@@ -195,7 +196,7 @@ For Cartesia voices the style only changes speed. 🔒 Paste the key only into t
 
 ## Webhook — say any text from iPhone Shortcuts
 
-Enable **Webhook** in the settings (default port `8095`) and set a token.
+Enable **Webhook** in the settings (default port `8095`). A token is created for you when you turn it on (or tap **🔑 Generate token**). **Always keep a token:** without one, anyone on your network can make the HomePods speak.
 
 | Request | What it does |
 |---|---|

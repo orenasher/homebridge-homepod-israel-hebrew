@@ -11,7 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { PyatvEnv } = require('./pyatv-engine');
+const { PyatvEnv } = require('./pyatv-env');
 const { TtsService } = require('./tts');
 const { Speaker } = require('./player');
 const { audioDir } = require('./platform');

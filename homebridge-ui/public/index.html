@@ -241,7 +241,7 @@
       </div>
       <div class="row-flex" style="margin-top:6px">
         <div class="grow"><label data-t="port"></label><input id="whPort" type="number" class="form-control" min="1024" max="65535"></div>
-        <div class="grow"><label data-t="token"></label><input id="whToken" type="text" class="form-control" autocomplete="off"></div>
+        <div class="grow"><label data-t="token"></label><div class="row-flex"><input id="whToken" type="text" class="form-control" autocomplete="off"><button id="whGen" class="btn btn-sm btn-outline-primary" data-t="whGen"></button></div><div id="whNoToken" class="muted" style="color:#c62828; margin-top:4px" data-t="whNoToken"></div></div>
       </div>
       <div class="muted" id="whExample" dir="ltr" style="margin-top:6px; word-break: break-all;"></div>
     </details>
@@ -318,7 +318,8 @@
       elKey: 'ElevenLabs API key', elVoice: 'ElevenLabs Voice ID', gKey: 'Google Cloud API key',
       fallback: 'אם הקול שנבחר לא זמין — עבור אוטומטית לקול חינמי',
       webhookTitle: '🔗 Webhook — הקראת כל טקסט מקיצורים באייפון',
-      webhookHelp: 'מאפשר לשלוח טקסט חופשי מאפליקציית קיצורים. מומלץ להגדיר טוקן.',
+      webhookHelp: 'מאפשר לשלוח טקסט חופשי מאפליקציית קיצורים. חשוב להגדיר טוקן.',
+      whGen: '🔑 צור טוקן', whNoToken: '⚠️ בלי טוקן, כל מי שמחובר לרשת שלך יכול לגרום ל-HomePod לדבר. מומלץ מאוד ללחוץ "צור טוקן".',
       enable: 'הפעל', port: 'פורט', token: 'טוקן',
       advancedTitle: '⚙️ מתקדם', restoreVolume: 'החזר את עוצמת הקול הקודמת אחרי ההכרזה',
       pregenerate: 'הכן את קבצי הקול מראש (השמעה מיידית)', cacheDays: 'מחק קבצי קול שלא בשימוש אחרי (ימים)', repeatGuard: 'הגנה מהפעלה חוזרת: לא להשמיע שוב את אותו משפט במשך (שניות)',
@@ -391,7 +392,8 @@
       elKey: 'ElevenLabs API key', elVoice: 'ElevenLabs Voice ID', gKey: 'Google Cloud API key',
       fallback: 'If the chosen voice is unavailable, fall back to a free voice automatically',
       webhookTitle: '🔗 Webhook — say any text from iPhone Shortcuts',
-      webhookHelp: 'Lets Shortcuts send free text. Setting a token is recommended.',
+      webhookHelp: 'Lets Shortcuts send free text. Set a token.',
+      whGen: '🔑 Generate token', whNoToken: '⚠️ Without a token, anyone on your network can make the HomePods speak. Tap "Generate token".',
       enable: 'Enable', port: 'Port', token: 'Token',
       advancedTitle: '⚙️ Advanced', restoreVolume: 'Restore the previous volume after announcing',
       pregenerate: 'Prepare audio in advance (instant playback)', cacheDays: 'Delete unused audio after (days)', repeatGuard: 'Repeat guard: don\'t replay the same phrase within (seconds)',
@@ -424,6 +426,20 @@
 
   /** Shown once after updating to a version listed here. */
   const WHATS_NEW = {
+    '2.0.5': {
+      he: [
+        '❤️ הפלאגין קיבל אימות רשמי של Homebridge (Verified by Homebridge)!',
+        '🔑 Webhook בטוח יותר — כשמפעילים אותו נוצר טוקן אוטומטית, יש כפתור "צור טוקן", ואזהרה אם אין טוקן.',
+        '📖 המדריך מסביר שבהפעלה הראשונה הפלאגין מוריד לבד את מנוע הקול (pyatv, כ-75MB) לתיקיית Homebridge.',
+        '🛠️ תוקן כלי שורת הפקודה (cli.js) שלא עלה.',
+      ],
+      en: [
+        '❤️ The plugin is now Verified by Homebridge!',
+        '🔑 Safer webhook — turning it on creates a token automatically, there is a "Generate token" button, and a warning when no token is set.',
+        '📖 The guide now says that on first start the plugin downloads the voice engine (pyatv, about 75 MB) into the Homebridge folder by itself.',
+        '🛠️ Fixed the command-line helper (cli.js), which could not start.',
+      ],
+    },
     '2.0.4': {
       he: [
         '🗣️ סוף המשפט כבר לא נחתך – כל הכרזה מסתיימת ב-1.5 שניות של שקט, כך שאם ה-HomePod עוצר רגע מוקדם מדי, נחתך רק השקט ולא המילים האחרונות.',
@@ -945,9 +961,18 @@
   bind('caKey', (el) => { el.value = cfg.tts.cartesiaApiKey || ''; }, (el) => { cfg.tts.cartesiaApiKey = el.value.trim(); });
   bind('geminiKey', (el) => { el.value = cfg.tts.geminiApiKey || ''; }, (el) => { cfg.tts.geminiApiKey = el.value.trim(); });
   bind('fallback', (el) => { el.checked = cfg.tts.fallback !== false; }, (el) => { cfg.tts.fallback = el.checked; });
-  bind('whEnabled', (el) => { el.checked = !!cfg.webhook.enabled; }, (el) => { cfg.webhook.enabled = el.checked; });
+  const newToken = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map((b) => b.toString(16).padStart(2, '0')).join(''); };
+  const showTokenWarn = () => { $('whNoToken').style.display = (cfg.webhook.enabled && !cfg.webhook.token) ? '' : 'none'; };
+  bind('whEnabled', (el) => { el.checked = !!cfg.webhook.enabled; }, (el) => {
+    cfg.webhook.enabled = el.checked;
+    // turning the webhook on gives it a token right away, so it is never open to the whole network by accident
+    if (el.checked && !cfg.webhook.token) { cfg.webhook.token = newToken(); $('whToken').value = cfg.webhook.token; }
+    showTokenWarn();
+  });
+  $('whGen').addEventListener('click', () => { cfg.webhook.token = newToken(); $('whToken').value = cfg.webhook.token; save(); renderWebhookExample(); showTokenWarn(); });
   bind('whPort', (el) => { el.value = cfg.webhook.port || 8095; }, (el) => { cfg.webhook.port = Number(el.value) || 8095; });
-  bind('whToken', (el) => { el.value = cfg.webhook.token || ''; }, (el) => { cfg.webhook.token = el.value.trim(); });
+  bind('whToken', (el) => { el.value = cfg.webhook.token || ''; }, (el) => { cfg.webhook.token = el.value.trim(); showTokenWarn(); });
+  showTokenWarn();
   const showGroup = () => { $('groupBox').style.display = cfg.groupSwitches ? '' : 'none'; };
   bind('groupSwitches', (el) => { el.checked = !!cfg.groupSwitches; showGroup(); }, (el) => { cfg.groupSwitches = el.checked; showGroup(); });
   bind('groupName', (el) => { el.placeholder = 'קבצי הקול שלי'; el.value = cfg.groupName || ''; }, (el) => { const v = el.value.trim(); if (v) cfg.groupName = v; else delete cfg.groupName; });

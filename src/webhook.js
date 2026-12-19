@@ -127,7 +127,13 @@ function startWebhook(platform, cfg, log) {
   });
 
   server.on('error', (err) => log.error(`Webhook server error on port ${port}: ${err.message}`));
-  server.listen(port, () => log.info(`Webhook listening on port ${port}${token ? ' (token required)' : ''}`));
+  server.listen(port, () => {
+    log.info(`Webhook listening on port ${port}${token ? ' (token required)' : ''}`);
+    if (!token) {
+      log.warn('Webhook has no token: anyone on your network can make the HomePods speak. '
+        + 'Set a token in the plugin settings (Webhook → Token).');
+    }
+  });
   return server;
 }
 

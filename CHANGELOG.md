@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.5
+
+- ❤️ **Verified by Homebridge** – the plugin passed the Homebridge team review. Thank you!
+- 🔑 **Safer webhook** – turning the webhook on now creates a token automatically, the settings have a "Generate token" button and a warning when no token is set, and the log warns at startup if the webhook runs without a token.
+- 📖 **Clearer install guide** – says that on first start the plugin downloads its voice engine (pyatv, about 75 MB) into the Homebridge storage folder by itself.
+- 🛠️ **Fixed** the command-line helper (`src/cli.js`), which could not start.
+
+- ❤️ **מאומת על ידי Homebridge** – הפלאגין עבר את בדיקת הצוות של Homebridge. תודה!
+- 🔑 **Webhook בטוח יותר** – כשמפעילים את ה-Webhook נוצר טוקן אוטומטית, בהגדרות יש כפתור "צור טוקן" ואזהרה כשאין טוקן, והלוג מזהיר בהפעלה אם ה-Webhook רץ בלי טוקן.
+- 📖 **מדריך התקנה ברור יותר** – מוסבר שבהפעלה הראשונה הפלאגין מוריד לבד את מנוע הקול (pyatv, כ-75MB) לתיקיית Homebridge.
+- 🛠️ **תוקן** כלי שורת הפקודה (`src/cli.js`) שלא עלה.
+
+
 ## 2.0.4
 
 - 🗣️ **The last words are no longer cut off** – sometimes a HomePod stopped a moment too early and the end of the sentence was lost (for example "Ori is leaving" instead of "Ori is leaving the home area"). Every announcement now ends with 1.5 seconds of silence, so if anything is cut, it is only the silence. The volume also goes back to its previous level only after the words have finished.
