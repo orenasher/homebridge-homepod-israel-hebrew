@@ -127,8 +127,11 @@ async def speak_reply(args, cache=None):
                 await atv.audio.set_volume(target)
             except Exception as exc:
                 warnings.append(f"set volume: {exc}")
-        # Several files (e.g. a chime, then the announcement) play back to back on one connection.
-        for index, file in enumerate(files):
+        # Best: chime + announcement + silent tail joined into one stream (see joined_audio).
+        joined = joined_audio(files) if files else None
+        play_list = [joined] if joined else files
+        # Otherwise several files play back to back on one connection.
+        for index, file in enumerate(play_list):
             try:
                 await atv.stream.stream_file(file)
             except Exception as exc:
@@ -142,12 +145,12 @@ async def speak_reply(args, cache=None):
                 try:
                     await atv.stream.stream_file(file)
                 except Exception as exc2:
-                    if index < len(files) - 1:
+                    if index < len(play_list) - 1:
                         warnings.append(f"skipped {file}: {exc2}")
                         continue
                     raise SpeakError({"ok": False, "error": f"playback failed: {exc2}", "warnings": warnings}, 5)
         # Silence at the end, so the last words are never cut off (see tail_silence).
-        pad = tail_silence(files) if files else None
+        pad = tail_silence(files) if files and not joined else None
         if pad:
             try:
                 await atv.stream.stream_file(pad)
@@ -163,6 +166,41 @@ async def speak_reply(args, cache=None):
         if pending:
             await asyncio.wait(pending, timeout=3)
     return {"ok": True, "previousVolume": previous, "warnings": warnings}
+
+
+def joined_audio(files):
+    """All parts (chime, announcement) plus the silent tail as ONE WAV file.
+
+    Every stream_file() call is a separate AirPlay session, and when a session ends the HomePod
+    drops whatever it still had buffered — so a separate silence file did not protect the last
+    words. Played as one stream, the end of the session only ever cuts the silence.
+    Returns None if this is not possible (then the files are played one by one, as before).
+    """
+    try:
+        import hashlib
+        import miniaudio  # installed together with pyatv
+        folder = os.path.dirname(os.path.abspath(files[-1]))
+        sig = "|".join(f"{os.path.abspath(f)}:{os.path.getsize(f)}:{int(os.path.getmtime(f))}" for f in files)
+        digest = hashlib.sha1(f"{sig}|{TAIL_SECONDS}|v1".encode()).hexdigest()[:20]
+        path = os.path.join(folder, f"joined-{digest}.wav")
+        if os.path.exists(path) and os.path.getsize(path) > 1000:
+            os.utime(path)  # keep it from being pruned while in use
+            return path
+        rate, channels = 44100, 2
+        tmp = f"{path}.{os.getpid()}.tmp"
+        with wave.open(tmp, "wb") as w:
+            w.setnchannels(channels)
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            for f in files:
+                sound = miniaudio.decode_file(
+                    f, output_format=miniaudio.SampleFormat.SIGNED16, nchannels=channels, sample_rate=rate)
+                w.writeframes(sound.samples.tobytes())
+            w.writeframes(b"\x00\x00" * channels * int(rate * TAIL_SECONDS))
+        os.replace(tmp, path)
+        return path
+    except Exception:
+        return None
 
 
 async def serve():

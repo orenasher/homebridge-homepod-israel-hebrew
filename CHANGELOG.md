@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.6
+
+- 🗣️ **The last words are really not cut off now** – the silence added in 2.0.4 was played as a separate AirPlay session, and a HomePod drops what it still has buffered when a session ends, so the end of a sentence could still be lost (e.g. "Oren opened" instead of "Oren opened the door"). Now the chime, the announcement and the silent tail are joined into one audio stream, so only the silence can ever be cut. If joining is not possible, the plugin falls back to the old way.
+- Voices, settings and switches stay exactly the same.
+
+- 🗣️ **סוף המשפט באמת לא נחתך עכשיו** – השקט שנוסף ב-2.0.4 הושמע כסשן AirPlay נפרד, וה-HomePod זורק את מה שעוד נשאר לו בזיכרון כשסשן נגמר, ולכן סוף המשפט עדיין יכול היה להיחתך (למשל "אורן פתח" במקום "אורן פתח את הדלת"). עכשיו הצליל, ההכרזה והשקט שבסוף מחוברים לזרם שמע אחד, כך שרק השקט יכול להיחתך. אם החיבור לא מצליח, הפלאגין חוזר לשיטה הקודמת.
+- הקולות, ההגדרות והמתגים נשארים בדיוק אותו דבר.
+
+
 ## 2.0.5
 
 - ❤️ **Verified by Homebridge** – the plugin passed the Homebridge team review. Thank you!
