@@ -43,6 +43,9 @@ Type a sentence → it becomes a switch in Apple Home → turn it on and the Hom
 - 📁 **One group (optional)** — all switches inside a single accessory called "My voice files", keeping Apple Home tidy.
 - 🚨 **Urgent phrases** — jump the queue and play even during quiet hours.
 - 🌙 **Quiet hours** — at night announcements play quietly, or not at all.
+- 🌅 **Good morning with today's weather** — day, date and forecast, free, no key.
+- 🔢 **Changing values in phrases** — {time}, {weather}, {temp}… or your own values from the webhook.
+- 🎵 **Music continues after an announcement** — the music pauses and picks up right after it.
 - 🔔 **Chime before announcements (optional)** — ding-dong or a soft tone, with special beeps for urgent ones.
 - 📡 **"Connected" sensor per HomePod** — know right away when one is unavailable.
 - 🔊 **Pick the HomePods per phrase** — kitchen only, bedroom only, or both together.
@@ -123,6 +126,36 @@ You can type digits. The plugin turns them into Hebrew words before speaking:
 - `השעה 8 בערב` → "השעה שמונה בערב"
 - `20:00` → "שמונה בערב", `7:30` → "שבע וחצי בבוקר"
 - `15%` → "חמש עשרה אחוז", `24°` → "עשרים וארבע מעלות"
+
+### 🌅 Good morning with today's weather
+1. In the settings, open the **☀️ Weather & good morning** card and type your city (for example `Kfar Yona`). Tap **🔍 Check forecast** to make sure it is found.
+2. Tap **🌅 Add a "Good morning" phrase**. A phrase is added: `Good morning! It is {day}, {date}. {weather} Have a great day!` You can change the wording.
+3. Tap **Save** and restart Homebridge.
+4. In Apple Home, create an automation: **A time of day occurs** → 7:00 → turn on **HomePod Good morning**.
+
+Every morning the HomePod says something like: "Good morning! It is Tuesday, December 22. Today it will be light rain, between 10 and 19 degrees. 65 percent chance of rain — take an umbrella."
+The forecast comes from Open-Meteo: free, no key, no sign-up.
+
+### 🔢 Phrases with changing values
+Write a word in curly brackets and it is replaced with the current value just before the phrase is spoken:
+
+| Write | Says |
+|---|---|
+| `{time}` / `{שעה}` | the time now |
+| `{day}` / `{יום}` | the day of the week |
+| `{date}` / `{תאריך}` | the date |
+| `{weather}` / `{מזג אוויר}` | today's forecast as one sentence |
+| `{temp}` / `{טמפרטורה}` | the temperature outside now |
+| `{max}` `{min}` `{rain}` | today's high, low and chance of rain (%) |
+
+**Your own values** (for example the boiler temperature): use any other name, like `{boiler}`, and send the value with the webhook:
+```
+http://<Homebridge-IP>:8095/announce?name=Boiler%20temperature&boiler=55&token=...
+```
+In the iPhone **Shortcuts** app: *Get the state of* the sensor → *Get contents of URL* with the address above, putting the sensor value after `boiler=`. A switch with changing values does not prepare its audio in advance — the text is different each time.
+
+### 🎵 Music continues after an announcement
+AirPlay can't mix two sounds, so an announcement interrupts music playing on the HomePod. The plugin notices the music was playing and presses play again right after the announcement, so it continues from the same spot. On by default; to turn it off, uncheck **🎵 Resume the music after the announcement** in the general settings.
 
 ### 📢 Several announcements at once
 When several automations fire together, the announcements play back to back, with a single chime first (if enabled). Each HomePod queues up to 10 announcements.

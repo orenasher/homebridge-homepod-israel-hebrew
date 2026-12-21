@@ -594,7 +594,36 @@ exit 1
     apiA.emit('shutdown');
   }
 
-  // every release must say what's new: in the settings screen and in the changelog
+  // phrases with changing values: {time}, {weather}, values from the webhook
+  {
+    const { fillText, hasPlaceholders } = require('../src/dynamic');
+    const { Weather } = require('../src/weather');
+    const quiet = { info() {}, warn() {}, debug() {}, error() {} };
+    let calls = 0;
+    const fakeFetch = async (url) => {
+      calls++;
+      return { ok: true, json: async () => (url.includes('geocoding')
+        ? { results: [{ name: 'כפר יונה', latitude: 32.3, longitude: 34.9 }] }
+        : { current: { temperature_2m: 14.6, weather_code: 2 }, daily: { weather_code: [61], temperature_2m_max: [18.7], temperature_2m_min: [10.2], precipitation_probability_max: [65] } }) };
+    };
+    const w = new Weather({ location: 'כפר יונה' }, quiet, fakeFetch);
+    const now = new Date(2026, 11, 22, 7, 15);
+    assert.ok(!hasPlaceholders('שלום'));
+    const morning = await fillText('בוקר טוב! {יום}, {תאריך}. {מזג אוויר}', {}, { weather: w, log: quiet, now });
+    assert.ok(morning.includes('יום שלישי') && morning.includes('22 בדצמבר'), morning);
+    assert.ok(morning.includes('גשם קל, בין 10 ל-19 מעלות') && morning.includes('מטרייה'), morning);
+    assert.strictEqual(await fillText('{שעה} {טמפרטורה} {מזג_אוויר}', {}, { weather: w, log: quiet, now }).then((x) => x.slice(0, 9)), '07:15 15 ');
+    assert.strictEqual(calls, 2, 'place looked up once, forecast cached');
+    assert.strictEqual(await fillText('בדוד {טמפרטורה_בדוד} מעלות', { 'טמפרטורה בדוד': 55 }, { log: quiet, now }), 'בדוד 55 מעלות');
+    assert.strictEqual(await fillText('{weather}', {}, { weather: new Weather({}, quiet), log: quiet, now, lang: 'en' }), 'The weather forecast is not available right now.');
+  }
+
+  // music that was playing continues after the announcement (on by default)
+  {
+    const speaks = fs.readFileSync(callsLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((c) => c.cmd === 'speak');
+    assert.ok(speaks.length && speaks.every((c) => c.resume === true), 'every announcement asks to resume the music');
+  }
+
   {
     const { version } = require('../package.json');
     const ui = fs.readFileSync(path.join(__dirname, '../homebridge-ui/public/index.html'), 'utf8');

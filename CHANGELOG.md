@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0
+
+- 🌅 **Good morning with today's weather** – a new "Weather & good morning" card: enter your city, tap "Add a Good morning phrase", and create an automation at the time you want. The HomePod says the day, the date and today's forecast (sky, high and low, chance of rain, and a reminder to take an umbrella). Free, no key needed (Open-Meteo).
+- 🔢 **Phrases with changing values** – write a word in curly brackets and it is filled in just before speaking: {time}, {day}, {date}, {weather}, {temp}, {max}, {min}, {rain} (Hebrew names work too: {שעה}, {מזג אוויר}…). Any other name, like {boiler}, gets its value from the webhook (`/announce?name=...&boiler=55`), e.g. from the iPhone Shortcuts app reading a sensor.
+- 🎵 **Music continues after an announcement** – if music was playing on the HomePod, it pauses for the announcement and continues right after it. On by default; can be turned off in the general settings.
+- Existing phrases, switches and automations stay exactly the same.
+
+- 🌅 **בוקר טוב עם מזג האוויר של היום** – כרטיס חדש "מזג אוויר ובוקר טוב": כותבים את העיר, לוחצים "הוסף משפט בוקר טוב", ויוצרים אוטומציה בשעה שרוצים. ה-HomePod אומר את היום, התאריך ותחזית היום (מעונן או בהיר, טמפרטורה גבוהה ונמוכה, סיכוי לגשם ותזכורת לקחת מטרייה). חינם, בלי מפתח (Open-Meteo).
+- 🔢 **משפטים עם ערך משתנה** – כותבים מילה בתוך סוגריים מסולסלים והיא מתמלאת רגע לפני ההכרזה: {שעה}, {יום}, {תאריך}, {מזג אוויר}, {טמפרטורה}, {מקסימום}, {מינימום}, {גשם}. כל שם אחר, למשל {טמפרטורה_בדוד}, מקבל ערך מה-Webhook (`/announce?name=...&טמפרטורה_בדוד=55`), למשל מקיצור באייפון שקורא חיישן.
+- 🎵 **המוזיקה ממשיכה אחרי הכרזה** – אם התנגנה מוזיקה ב-HomePod, היא נעצרת להכרזה וממשיכה מיד אחריה. פועל כברירת מחדל, ואפשר לכבות בהגדרות הכלליות.
+- המשפטים, המתגים והאוטומציות הקיימים נשארים בדיוק אותו דבר.
+
 ## 2.0.6
 
 - 🗣️ **The last words are really not cut off now** – the silence added in 2.0.4 was played as a separate AirPlay session, and a HomePod drops what it still has buffered when a session ends, so the end of a sentence could still be lost (e.g. "Oren opened" instead of "Oren opened the door"). Now the chime, the announcement and the silent tail are joined into one audio stream, so only the silence can ever be cut. If joining is not possible, the plugin falls back to the old way.

@@ -38,12 +38,18 @@ function send(res, status, obj) {
 /**
  * Endpoints:
  *   GET|POST /say?text=...&speakers=Kitchen,Bedroom&volume=50&voice=avri-deep&urgent=1
- *   GET|POST /announce?name=<announcement name>
+ *   GET|POST /announce?name=<announcement name>&temp=55   (extra parameters fill {temp} etc.)
  *   GET      /status
  * Auth: ?token=... or header "Authorization: Bearer ..." when a token is set.
  */
 function isTrue(v) {
   return v === true || ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase());
+}
+
+/** Request parameters that can fill "{name}" placeholders (everything except the token). */
+function valuesFrom(params) {
+  const { token, ...rest } = params;
+  return rest;
 }
 
 function startWebhook(platform, cfg, log) {
@@ -97,6 +103,7 @@ function startWebhook(platform, cfg, log) {
           voice: params.voice,
           style: params.style,
           urgent: isTrue(params.urgent),
+          values: valuesFrom(params),
         });
       } else if (route === '/announce') {
         const item = platform.items()
@@ -109,6 +116,7 @@ function startWebhook(platform, cfg, log) {
           volumes: params.volume !== undefined ? undefined : item.volumes,
           urgent: params.urgent !== undefined ? isTrue(params.urgent) : item.urgent,
           chime: item.chime,
+          values: valuesFrom(params),
         });
       } else {
         return send(res, 404, { ok: false, error: 'unknown path — use /say, /announce or /status' });

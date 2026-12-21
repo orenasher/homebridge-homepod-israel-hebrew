@@ -10,6 +10,8 @@ const { listVoices, listStyles } = require('../src/voices');
 const { audioDir } = require('../src/platform');
 const { listCartesiaVoices, createElevenLabsClone } = require('../src/providers');
 const { chimeFile } = require('../src/chime');
+const { Weather } = require('../src/weather');
+const { fillText, hasPlaceholders } = require('../src/dynamic');
 const { version } = require('../package.json');
 
 const quietLog = {
@@ -65,6 +67,16 @@ const quietLog = {
         }
       });
 
+      this.onRequest('/weather', async (body = {}) => {
+        try {
+          const weather = new Weather(body.weather || {}, quietLog);
+          const today = await weather.today();
+          return { ...today, sentence: await weather.sentence(body.lang === 'en' ? 'en' : 'he') };
+        } catch (err) {
+          throw new RequestError(err.message, {});
+        }
+      });
+
       this.onRequest('/scan', async () => {
         try {
           await this.engine.ensure();
@@ -77,8 +89,11 @@ const quietLog = {
 
       this.onRequest('/test', async (body = {}) => {
         try {
-          const text = String(body.text || '').trim();
+          let text = String(body.text || '').trim();
           if (!text) throw new Error('empty text');
+          if (hasPlaceholders(text)) {
+            text = await fillText(text, {}, { weather: new Weather(body.weather || {}, quietLog), log: quietLog });
+          }
           const speakers = (body.speakers || []).filter((s) => s && (s.host || s.id));
           if (!speakers.length) throw new Error('no HomePod selected');
           const tts = new TtsService(body.tts || {}, audioDir(this.homebridgeStoragePath), quietLog);

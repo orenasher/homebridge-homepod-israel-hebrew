@@ -77,7 +77,7 @@ class Speaker {
 
   /** Jobs can share one playback only if they would play at the same volume. */
   _volumeKey(opts = {}) {
-    return `${numberOrNull(opts.volume) ?? 'd'}|${numberOrNull(opts.maxVolume) ?? '-'}|${opts.restoreVolume !== false}`;
+    return `${numberOrNull(opts.volume) ?? 'd'}|${numberOrNull(opts.maxVolume) ?? '-'}|${opts.restoreVolume !== false}|${opts.resumeMusic !== false}`;
   }
 
   _report(ok) {
@@ -86,13 +86,13 @@ class Speaker {
     }
   }
 
-  async _play(files, { volume, maxVolume, restoreVolume = true } = {}) {
+  async _play(files, { volume, maxVolume, restoreVolume = true, resumeMusic = true } = {}) {
     await this.engine.ensure();
     let target = numberOrNull(volume) ?? this.defaultVolume;
     const cap = numberOrNull(maxVolume);
     if (cap !== null) target = target === null ? cap : Math.min(target, cap);
     const reply = await this.engine.helper({
-      cmd: 'speak', host: this.host, id: this.id, files, volume: target, restore: restoreVolume,
+      cmd: 'speak', host: this.host, id: this.id, files, volume: target, restore: restoreVolume, resume: resumeMusic,
     });
     for (const w of reply.warnings || []) this.log.debug(`[${this.name}] ${w}`);
     return reply;

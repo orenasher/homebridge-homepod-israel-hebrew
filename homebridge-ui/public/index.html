@@ -121,6 +121,12 @@
     <div class="muted" style="margin:2px 0 12px" data-t="hpPrefixHelp"></div>
 
     <div class="form-check">
+      <input id="resumeMusic" type="checkbox" class="form-check-input">
+      <label for="resumeMusic" class="form-check-label" data-t="resumeMusic"></label>
+    </div>
+    <div class="muted" style="margin:2px 0 12px" data-t="resumeMusicHelp"></div>
+
+    <div class="form-check">
       <input id="qEnabled" type="checkbox" class="form-check-input">
       <label for="qEnabled" class="form-check-label" data-t="qEnabled"></label>
     </div>
@@ -192,6 +198,28 @@
       <input id="groupName" type="text" class="form-control">
       <div class="muted" style="margin-top:4px" data-t="groupHelp"></div>
     </div>
+  </div>
+
+  <!-- Weather + changing values -->
+  <div class="card">
+    <h5 data-t="wxTitle"></h5>
+    <div class="muted" style="margin-bottom:8px" data-t="wxHelp"></div>
+    <div class="row-flex">
+      <input id="wxLocation" type="text" class="form-control grow" data-ph="wxLocation">
+      <button id="wxTest" class="btn btn-sm btn-outline-primary" data-t="wxTest"></button>
+    </div>
+    <div id="wxResult" class="muted" style="margin-top:6px"></div>
+    <button id="addMorningBtn" class="btn btn-primary btn-sm" data-t="addMorning" style="margin-top:10px"></button>
+    <details style="margin-top:10px">
+      <summary data-t="dynTitle"></summary>
+      <div class="muted" style="margin-top:6px" data-t="dynHelp"></div>
+      <ul class="muted" style="margin:6px 0; padding-inline-start:20px">
+        <li data-t="dynTime"></li><li data-t="dynDay"></li><li data-t="dynDate"></li>
+        <li data-t="dynWeather"></li><li data-t="dynTemp"></li><li data-t="dynMore"></li>
+      </ul>
+      <div class="muted" data-t="dynOwn"></div>
+      <div class="muted" id="dynExample" dir="ltr" style="margin-top:6px; word-break: break-all;"></div>
+    </details>
   </div>
 
   <!-- Alarm system -->
@@ -284,7 +312,7 @@
       name: 'שם', ip: 'כתובת IP', id: 'מזהה', vol: 'עוצמת קול ברירת מחדל', none: 'ללא', remove: 'מחק',
       noSpeakers: 'עדיין אין הום פודים. לחץ "חפש הום פודים".',
       phrasesTitle: '💬 מה ההום פוד יגיד',
-      phrasesHelp: 'כל משפט הופך למתג בבית של אפל. בוחרים איזה הום פוד ידבר (אחד, כמה או כולם), קול ועוצמת קול.',
+      phrasesHelp: 'כל משפט הופך למתג בבית של אפל. בוחרים איזה הום פוד ידבר (אחד, כמה או כולם), קול ועוצמת קול. אפשר לשלב ערכים משתנים כמו {שעה} או {מזג אוויר} (הסבר בכרטיס מזג האוויר).',
       groupSwitches: '📁 כל המתגים בקבוצה אחת (אביזר אחד בבית של אפל)', groupName: 'שם הקבוצה',
       groupHelp: 'בבית של אפל יופיע אביזר אחד, ובתוכו מתג לכל משפט. שינוי ההגדרה יוצר את המתגים מחדש, אז צריך לחבר מחדש אוטומציות קיימות.',
       nameKept: 'שם המתג נשמר כמו שהיה, כדי שהאוטומציות ימשיכו לעבוד. אפשר לשנות אותו בשדה "שם המתג".', addPhrase: '➕ הוסף משפט', phraseText: 'הטקסט שיוקרא', switchName: 'שם המתג (לא חובה)',
@@ -343,6 +371,19 @@
       aEnabled: '📡 חיישן "מחובר" לכל הום פוד', aEvery: 'בדיקה כל (דקות):',
       aHelp: 'בבית של אפל יופיע חיישן מגע לכל הום פוד: סגור = מחובר, פתוח = לא זמין. אפשר לבנות עליו התראה או אוטומציה.',
       urgent: '🚨 דחוף', urgentHelp: 'קופץ לראש התור ומושמע גם בשעות שקט',
+      resumeMusic: '🎵 המשך את המוזיקה אחרי ההכרזה',
+      resumeMusicHelp: 'אם התנגנה מוזיקה ב-HomePod, היא נעצרת להכרזה וממשיכה מאותו מקום מיד אחריה.',
+      wxTitle: '☀️ מזג אוויר ובוקר טוב',
+      wxHelp: 'כתבו את העיר שלכם, ואז אפשר להוסיף לכל משפט {מזג אוויר} — ה-HomePod יגיד את התחזית של היום. חינם, בלי מפתח.',
+      wxLocation: 'העיר שלך (למשל: כפר יונה)', wxTest: '🔍 בדוק תחזית', wxNoLoc: 'כתוב קודם את שם העיר',
+      addMorning: '🌅 הוסף משפט "בוקר טוב"', morningAdded: 'נוסף המשפט "בוקר טוב". אחרי Save והפעלה מחדש צרו אוטומציה בשעה שאתם רוצים, שמדליקה את המתג "HomePod בוקר טוב".', morningExists: 'המשפט "בוקר טוב" כבר קיים',
+      morningText: 'בוקר טוב! {יום}, {תאריך}. {מזג אוויר} שיהיה יום מעולה!',
+      dynTitle: '🔢 משפטים עם ערך משתנה — איך זה עובד',
+      dynHelp: 'כותבים במשפט מילה בתוך סוגריים מסולסלים, והיא מוחלפת בערך העדכני ברגע ההכרזה:',
+      dynTime: '{שעה} — השעה עכשיו', dynDay: '{יום} — היום בשבוע', dynDate: '{תאריך} — התאריך',
+      dynWeather: '{מזג אוויר} — תחזית היום במשפט אחד', dynTemp: '{טמפרטורה} — כמה מעלות בחוץ עכשיו',
+      dynMore: '{מקסימום} {מינימום} {גשם} — הטמפרטורה הגבוהה, הנמוכה ואחוז הגשם של היום',
+      dynOwn: 'כל שם אחר (למשל {טמפרטורה_בדוד}) מקבל ערך מה-Webhook: בקיצורים באייפון קוראים את מצב החיישן ושולחים אותו בכתובת. למשל:',
       chimeAlways: '🔔 צליל פתיחה', chimeAlwaysHelp: 'צליל לפני המשפט, גם אם הצליל הכללי כבוי',
       addSecurity: '🛡️ הוסף הכרזות אבטחה', securityAdded: 'נוספו הכרזות אבטחה:', securityNone: 'הכרזות האבטחה כבר קיימות',
       chimeSample: 'שלום, זו בדיקת צליל.',
@@ -358,7 +399,7 @@
       name: 'Name', ip: 'IP address', id: 'ID', vol: 'Default volume', none: 'none', remove: 'Remove',
       noSpeakers: 'No HomePods yet. Tap "Find HomePods".',
       phrasesTitle: '💬 What the HomePod will say',
-      phrasesHelp: 'Each phrase becomes a switch in Apple Home. Choose which HomePod speaks (one, several or all), the voice and the volume.',
+      phrasesHelp: 'Each phrase becomes a switch in Apple Home. Choose which HomePod speaks (one, several or all), the voice and the volume. Phrases can include changing values like {time} or {weather} (see the weather card).',
       groupSwitches: '📁 All switches in one group (one accessory in Apple Home)', groupName: 'Group name',
       groupHelp: 'Apple Home shows one accessory with a switch for each phrase inside. Changing this recreates the switches, so existing automations need to be reconnected.',
       nameKept: 'The switch keeps its name so your automations keep working. You can change it in the "Switch name" field.', addPhrase: '➕ Add phrase', phraseText: 'Text to say', switchName: 'Switch name (optional)',
@@ -417,6 +458,19 @@
       aEnabled: '📡 "Connected" sensor for each HomePod', aEvery: 'Check every (minutes):',
       aHelp: 'Apple Home gets a contact sensor per HomePod: closed = connected, open = unavailable. Use it for a notification or an automation.',
       urgent: '🚨 Urgent', urgentHelp: 'Jumps the queue and plays even during quiet hours',
+      resumeMusic: '🎵 Resume the music after the announcement',
+      resumeMusicHelp: 'If music was playing on the HomePod, it pauses for the announcement and continues right after it from the same spot.',
+      wxTitle: '☀️ Weather & good morning',
+      wxHelp: 'Enter your city, then add {weather} to any phrase — the HomePod says today\'s forecast. Free, no key needed.',
+      wxLocation: 'Your city (e.g. Tel Aviv)', wxTest: '🔍 Check forecast', wxNoLoc: 'Enter the city first',
+      addMorning: '🌅 Add a "Good morning" phrase', morningAdded: 'Added "Good morning". After Save and a restart, create an automation at the time you want that turns on the switch "HomePod Good morning".', morningExists: 'The "Good morning" phrase already exists',
+      morningText: 'Good morning! It is {day}, {date}. {weather} Have a great day!',
+      dynTitle: '🔢 Phrases with changing values — how it works',
+      dynHelp: 'Write a word in curly brackets in a phrase, and it is replaced with the current value when it is spoken:',
+      dynTime: '{time} — the time now', dynDay: '{day} — the day of the week', dynDate: '{date} — the date',
+      dynWeather: '{weather} — today\'s forecast in one sentence', dynTemp: '{temp} — the temperature outside now',
+      dynMore: '{max} {min} {rain} — today\'s high, low and chance of rain',
+      dynOwn: 'Any other name (e.g. {boiler}) gets its value from the webhook: in the iPhone Shortcuts app read the sensor and send it in the address. For example:',
       chimeAlways: '🔔 Chime', chimeAlwaysHelp: 'Play the chime before this phrase, even when the general chime is off',
       addSecurity: '🛡️ Add security announcements', securityAdded: 'Security announcements added:', securityNone: 'The security announcements are already there',
       chimeSample: 'Hello, this is a chime test.',
@@ -426,6 +480,18 @@
 
   /** Shown once after updating to a version listed here. */
   const WHATS_NEW = {
+    '2.1.0': {
+      he: [
+        '🌅 בוקר טוב עם מזג האוויר — בכרטיס החדש "מזג אוויר ובוקר טוב" כותבים את העיר ולוחצים "הוסף משפט בוקר טוב". ה-HomePod יגיד את היום, התאריך ותחזית היום (כולל תזכורת למטרייה).',
+        '🔢 משפטים עם ערך משתנה — כותבים {שעה}, {תאריך}, {מזג אוויר}, {טמפרטורה} ועוד, והערך מתמלא רגע לפני ההכרזה. ערכים משלכם (למשל טמפרטורה בדוד) נשלחים מה-Webhook.',
+        '🎵 המוזיקה ממשיכה אחרי הכרזה — אם התנגנה מוזיקה ב-HomePod, היא נעצרת להכרזה וממשיכה מיד אחריה (פועל כברירת מחדל).',
+      ],
+      en: [
+        '🌅 Good morning with the weather — in the new "Weather & good morning" card enter your city and tap "Add a Good morning phrase". The HomePod says the day, the date and today\'s forecast (with an umbrella reminder).',
+        '🔢 Phrases with changing values — write {time}, {date}, {weather}, {temp} and more, and the value is filled in just before speaking. Your own values (e.g. a boiler temperature) come from the webhook.',
+        '🎵 Music continues after an announcement — if music was playing on the HomePod, it pauses for the announcement and continues right after it (on by default).',
+      ],
+    },
     '2.0.6': {
       he: ['🗣️ סוף המשפט באמת לא נחתך עכשיו — הצליל, ההכרזה והשקט שבסוף מושמעים כזרם שמע אחד, כך שה-HomePod לא חותך את המילים האחרונות.'],
       en: ['🗣️ The last words are really not cut off now — chime, announcement and the silent tail play as one audio stream, so the HomePod no longer cuts the final words.'],
@@ -788,6 +854,7 @@
       const r = await homebridge.request('/test', {
         text, voice: voice || cfg.voice, style: style || cfg.style, speakers: speakerObjs(names), volume, volumes,
         tts: ttsBlock(), restoreVolume: cfg.restoreVolume !== false, chime: chimeName(urgent, phraseChime),
+        weather: cfg.weather || {}, lang,
       });
       if (r.requested) homebridge.toast.warning(`${t('fellBack')} ${r.voice}\n${r.fallbackReason || ''}`);
       else homebridge.toast.success(`${t('played')} (${r.voice})`);
@@ -956,6 +1023,45 @@
     if (areas.length) areas[areas.length - 1].focus();
   });
 
+  /* ---------- weather + good morning ---------- */
+  const wx = () => (cfg.weather = cfg.weather || {});
+  $('wxLocation').value = (cfg.weather && cfg.weather.location) || '';
+  $('wxLocation').addEventListener('change', (e) => {
+    const v = e.target.value.trim();
+    wx().location = v;
+    delete wx().latitude; delete wx().longitude; // a new city replaces old coordinates
+    save();
+  });
+  $('wxTest').addEventListener('click', async (e) => {
+    if (!(cfg.weather && cfg.weather.location) && !(cfg.weather && cfg.weather.latitude)) return homebridge.toast.warning(t('wxNoLoc'));
+    const btn = e.target; const label = btn.textContent; btn.disabled = true;
+    try {
+      const r = await homebridge.request('/weather', { weather: cfg.weather, lang });
+      $('wxResult').textContent = `📍 ${r.place || ''} — ${r.sentence}`;
+    } catch (err) {
+      $('wxResult').textContent = '';
+      homebridge.toast.error(err.message || String(err));
+    } finally {
+      btn.disabled = false; btn.textContent = label;
+    }
+  });
+  $('addMorningBtn').addEventListener('click', () => {
+    const name = lang === 'en' ? 'Good morning' : 'בוקר טוב';
+    if (cfg.phrases.some((p) => switchName(p.name || p.text || '') === name)) return homebridge.toast.info(t('morningExists'));
+    cfg.phrases.push({ name, text: t('morningText'), style: 'cheerful' });
+    save(); renderPhrases();
+    homebridge.toast.success(t('morningAdded'));
+    if (!(cfg.weather && cfg.weather.location)) $('wxLocation').focus();
+  });
+  function renderDynExample() {
+    const w = cfg.webhook || {};
+    const tok = w.token ? `&token=${encodeURIComponent(w.token)}` : '';
+    const name = encodeURIComponent(lang === 'en' ? 'Boiler temperature' : 'טמפרטורה בדוד');
+    const key = encodeURIComponent(lang === 'en' ? 'boiler' : 'טמפרטורה_בדוד');
+    $('dynExample').textContent = `http://<Homebridge-IP>:${w.port || 8095}/announce?name=${name}&${key}=55${tok}`;
+  }
+  renderDynExample();
+
   /* ---------- premium, webhook, advanced ---------- */
   const bind = (id, get, set, ev = 'change') => { const el = $(id); get(el); el.addEventListener(ev, () => { set(el); save(); renderWebhookExample(); }); };
   bind('elKey', (el) => { el.value = cfg.tts.elevenlabsApiKey || ''; }, (el) => { cfg.tts.elevenlabsApiKey = el.value.trim(); });
@@ -981,6 +1087,7 @@
   bind('groupSwitches', (el) => { el.checked = !!cfg.groupSwitches; showGroup(); }, (el) => { cfg.groupSwitches = el.checked; showGroup(); });
   bind('groupName', (el) => { el.placeholder = 'קבצי הקול שלי'; el.value = cfg.groupName || ''; }, (el) => { const v = el.value.trim(); if (v) cfg.groupName = v; else delete cfg.groupName; });
   bind('restoreVolume', (el) => { el.checked = cfg.restoreVolume !== false; }, (el) => { cfg.restoreVolume = el.checked; });
+  bind('resumeMusic', (el) => { el.checked = cfg.resumeMusic !== false; }, (el) => { cfg.resumeMusic = el.checked; });
   bind('pregenerate', (el) => { el.checked = cfg.pregenerate !== false; }, (el) => { cfg.pregenerate = el.checked; });
   bind('repeatGuardSeconds', (el) => { el.value = cfg.repeatGuardSeconds ?? 10; }, (el) => { const n = Number(el.value); if (Number.isFinite(n) && n >= 0) cfg.repeatGuardSeconds = Math.min(600, Math.round(n)); else delete cfg.repeatGuardSeconds; });
   bind('cacheDays', (el) => { el.value = cfg.cacheDays || 90; }, (el) => { cfg.cacheDays = Number(el.value) || 90; });
@@ -1133,6 +1240,7 @@
     const port = cfg.webhook.port || 8095;
     const tok = cfg.webhook.token ? `&token=${encodeURIComponent(cfg.webhook.token)}` : '';
     $('whExample').textContent = `http://<Homebridge-IP>:${port}/say?text=${encodeURIComponent(lang === 'he' ? 'שלום' : 'Hello')}${tok}`;
+    renderDynExample();
   }
 
   /* ---------- what's new ---------- */

@@ -385,6 +385,22 @@
         "type": "boolean",
         "default": true
       },
+      "resumeMusic": {
+        "title": "המשך את המוזיקה אחרי ההכרזה | Resume music after the announcement",
+        "description": "If music was playing on the HomePod, it continues after the announcement. | אם התנגנה מוזיקה ב-HomePod, היא ממשיכה אחרי ההכרזה.",
+        "type": "boolean",
+        "default": true
+      },
+      "weather": {
+        "title": "מזג אוויר | Weather",
+        "description": "For {מזג אוויר} / {weather} in phrases (free, from Open-Meteo). | עבור {מזג אוויר} במשפטים.",
+        "type": "object",
+        "properties": {
+          "location": { "title": "עיר | City", "type": "string", "placeholder": "כפר יונה" },
+          "latitude": { "title": "קו רוחב (לא חובה) | Latitude (optional)", "type": "number" },
+          "longitude": { "title": "קו אורך (לא חובה) | Longitude (optional)", "type": "number" }
+        }
+      },
       "pregenerate": {
         "title": "הכן קבצי קול מראש | Prepare audio in advance",
         "type": "boolean",

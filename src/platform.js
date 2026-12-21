@@ -9,6 +9,8 @@ const { startWebhook } = require('./webhook');
 const { DEFAULT_VOICE } = require('./voices');
 const { chimeFile } = require('./chime');
 const { Alarm } = require('./alarm');
+const { Weather } = require('./weather');
+const { fillText, hasPlaceholders } = require('./dynamic');
 
 const PLUGIN_NAME = 'homebridge-homepod-israel-hebrew';
 const PLATFORM_NAME = 'HomePodIsraelHebrew';
@@ -115,6 +117,7 @@ class HomePodIsraelHebrewPlatform {
     const cfg = this.config;
     moveAudioIntoCache(this.api.user.storagePath(), this.log);
     this.tts = new TtsService(cfg.tts || {}, audioDir(this.api.user.storagePath()), this.log);
+    this.weather = new Weather(cfg.weather || {}, this.log);
     this.engine = new PyatvEnv(this.log, { pythonPath: cfg.pythonPath, storagePath: this.api.user.storagePath() });
 
     for (const s of cfg.speakers || []) {
@@ -378,7 +381,7 @@ class HomePodIsraelHebrewPlatform {
   /** A configured phrase (from a switch or the webhook). */
   announce(item) {
     return this.say(item.text, {
-      speakers: item.speakers, volume: item.volume, volumes: item.volumes, voice: item.voice, style: item.style, label: item.name, urgent: item.urgent, chime: item.chime,
+      speakers: item.speakers, volume: item.volume, volumes: item.volumes, voice: item.voice, style: item.style, label: item.name, urgent: item.urgent, chime: item.chime, values: item.values,
     });
   }
 
@@ -386,10 +389,10 @@ class HomePodIsraelHebrewPlatform {
    * Say any text.
    * @returns {Promise<{voice: string, cached: boolean, speakers: string[], failed: string[]}>}
    */
-  async say(text, { speakers, volume, volumes, voice, style, label, urgent, chime } = {}) {
+  async say(rawText, { speakers, volume, volumes, voice, style, label, urgent, chime, values } = {}) {
     const targets = this.resolveSpeakers(speakers);
     if (!targets.length) throw new Error('no matching HomePods');
-    const tag0 = label ? `"${label}"` : `"${String(text).slice(0, 40)}"`;
+    const tag0 = label ? `"${label}"` : `"${String(rawText).slice(0, 40)}"`;
 
     // Quiet hours: lower the volume or stay silent — urgent announcements always play normally.
     const quiet = urgent ? null : quietNow(this.config);
@@ -399,6 +402,10 @@ class HomePodIsraelHebrewPlatform {
     }
 
     const started = Date.now();
+    // "{weather}", "{time}", "{temp}"… are filled in now, just before speaking
+    const text = hasPlaceholders(rawText)
+      ? await fillText(rawText, values, { weather: this.weather, log: this.log })
+      : rawText;
     const audio = await this.tts.getAudio(text, voice || this.defaultVoice, style || this.config.style);
     this.log.info(`Speaking ${tag0}${urgent ? ' (urgent)' : ''} on ${targets.map((s) => s.name).join(' + ')} `
       + `(${audio.voice}${audio.cached ? ', cached' : ''}${quiet ? `, quiet hours ${quiet.volume}%` : ''}, ready in ${Date.now() - started} ms)`);
@@ -407,6 +414,8 @@ class HomePodIsraelHebrewPlatform {
     const opts = {
       volume, restoreVolume: restore, urgent: !!urgent, maxVolume: quiet ? quiet.volume : undefined,
       chime: this.chimeFor(urgent, chime) || undefined,
+      // music that was playing on the HomePod continues after the announcement
+      resumeMusic: this.config.resumeMusic !== false,
     };
     // a volume set for one HomePod wins over the phrase volume, which wins over the HomePod's default
     const perSpeaker = volumes && typeof volumes === 'object' ? volumes : {};
@@ -446,6 +455,7 @@ class HomePodIsraelHebrewPlatform {
   /** Create audio for all phrases in the background so the first trigger is instant. */
   async pregenerate() {
     for (const item of this.items()) {
+      if (hasPlaceholders(item.text)) continue; // its text changes every time
       try {
         const a = await this.tts.getAudio(item.text, item.voice || this.defaultVoice, item.style || this.config.style);
         if (!a.cached) this.log.info(`Prepared audio for "${item.name}" (${a.voice})`);

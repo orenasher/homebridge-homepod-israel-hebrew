@@ -2,7 +2,7 @@
 """Small pyatv helper used by homebridge-homepod-israel-hebrew.
 
 Usage: speak.py '<json>'
-  {"cmd": "speak", "host": "10.0.0.5", "id": "AA:BB:...", "files": ["/chime.wav", "/x.mp3"], "volume": 50, "restore": true}
+  {"cmd": "speak", "host": "10.0.0.5", "id": "AA:BB:...", "files": ["/chime.wav", "/x.mp3"], "volume": 50, "restore": true, "resume": true}
   {"cmd": "ping", "host": "10.0.0.5", "id": "AA:BB:..."}
   {"cmd": "scan", "timeout": 6}
   {"cmd": "check"}
@@ -115,6 +115,9 @@ async def speak_reply(args, cache=None):
     previous = None
     volume = args.get("volume")
     warnings = []
+    # Was music playing? AirPlay cannot mix two sounds, so the announcement interrupts it —
+    # afterwards we press play again so the music continues where it stopped.
+    resume = bool(args.get("resume")) and await is_playing(atv, warnings)
     try:
         if volume is not None:
             target = float(volume)
@@ -161,11 +164,38 @@ async def speak_reply(args, cache=None):
                 await atv.audio.set_volume(previous)
             except Exception as exc:
                 warnings.append(f"restore volume: {exc}")
+        if resume:
+            await resume_music(atv, warnings)
     finally:
         pending = atv.close()
         if pending:
             await asyncio.wait(pending, timeout=3)
-    return {"ok": True, "previousVolume": previous, "warnings": warnings}
+    return {"ok": True, "previousVolume": previous, "resumed": resume, "warnings": warnings}
+
+
+async def is_playing(atv, warnings):
+    """True if the HomePod is playing music right now (best effort, never blocks for long)."""
+    try:
+        from pyatv.const import DeviceState
+        playing = await asyncio.wait_for(atv.metadata.playing(), 3)
+        return playing.device_state == DeviceState.Playing
+    except Exception as exc:
+        warnings.append(f"music state: {exc or exc.__class__.__name__}")
+        return False
+
+
+async def resume_music(atv, warnings):
+    """Press play so the music that the announcement interrupted continues."""
+    await asyncio.sleep(0.8)  # let the HomePod finish closing the announcement first
+    for attempt in range(2):
+        try:
+            await asyncio.wait_for(atv.remote_control.play(), 4)
+            return
+        except Exception as exc:
+            if attempt:
+                warnings.append(f"resume music: {exc or exc.__class__.__name__}")
+            else:
+                await asyncio.sleep(1)
 
 
 def joined_audio(files):
