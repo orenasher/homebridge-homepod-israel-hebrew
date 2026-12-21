@@ -209,6 +209,9 @@
       <button id="wxTest" class="btn btn-sm btn-outline-primary" data-t="wxTest"></button>
     </div>
     <div id="wxResult" class="muted" style="margin-top:6px"></div>
+    <div style="margin-top:12px"><b data-t="mParts"></b></div>
+    <div id="mParts" class="row-flex" style="flex-wrap:wrap; gap:4px 14px; margin-top:4px"></div>
+    <div id="mPreview" class="muted" style="margin-top:6px"></div>
     <button id="addMorningBtn" class="btn btn-primary btn-sm" data-t="addMorning" style="margin-top:10px"></button>
     <details style="margin-top:10px">
       <summary data-t="dynTitle"></summary>
@@ -376,8 +379,10 @@
       wxTitle: '☀️ מזג אוויר ובוקר טוב',
       wxHelp: 'כתבו את העיר שלכם, ואז אפשר להוסיף לכל משפט {מזג אוויר} — ה-HomePod יגיד את התחזית של היום. חינם, בלי מפתח.',
       wxLocation: 'העיר שלך (למשל: כפר יונה)', wxTest: '🔍 בדוק תחזית', wxNoLoc: 'כתוב קודם את שם העיר',
+      mParts: 'מה ה-HomePod יגיד ב"בוקר טוב"? (סמנו ✓)', mPreview: 'יישמע כך:',
+      mp_day: 'יום בשבוע', mp_date: 'תאריך', mp_time: 'שעה', mp_temp: 'טמפרטורה עכשיו', mp_weather: 'מזג אוויר', mp_clothes: 'מה ללבוש', mp_end: 'שיהיה יום מעולה',
+      morningUpdated: 'המשפט "בוקר טוב" עודכן — לחצו Save.',
       addMorning: '🌅 הוסף משפט "בוקר טוב"', morningAdded: 'נוסף המשפט "בוקר טוב". אחרי Save והפעלה מחדש צרו אוטומציה בשעה שאתם רוצים, שמדליקה את המתג "HomePod בוקר טוב".', morningExists: 'המשפט "בוקר טוב" כבר קיים',
-      morningText: 'בוקר טוב! {יום}, {תאריך}. {מזג אוויר} {לבוש} שיהיה יום מְעוּלֶה!',
       dynTitle: '🔢 משפטים עם ערך משתנה — איך זה עובד',
       dynHelp: 'כותבים במשפט מילה בתוך סוגריים מסולסלים, והיא מוחלפת בערך העדכני ברגע ההכרזה:',
       dynTime: '{שעה} — השעה עכשיו', dynDay: '{יום} — היום בשבוע', dynDate: '{תאריך} — התאריך',
@@ -463,8 +468,10 @@
       wxTitle: '☀️ Weather & good morning',
       wxHelp: 'Enter your city, then add {weather} to any phrase — the HomePod says today\'s forecast. Free, no key needed.',
       wxLocation: 'Your city (e.g. Tel Aviv)', wxTest: '🔍 Check forecast', wxNoLoc: 'Enter the city first',
+      mParts: 'What should the HomePod say in "Good morning"? (tick ✓)', mPreview: 'It will say:',
+      mp_day: 'Day of the week', mp_date: 'Date', mp_time: 'Time', mp_temp: 'Temperature now', mp_weather: 'Weather', mp_clothes: 'What to wear', mp_end: 'Have a great day',
+      morningUpdated: 'The "Good morning" phrase was updated — tap Save.',
       addMorning: '🌅 Add a "Good morning" phrase', morningAdded: 'Added "Good morning". After Save and a restart, create an automation at the time you want that turns on the switch "HomePod Good morning".', morningExists: 'The "Good morning" phrase already exists',
-      morningText: 'Good morning! It is {day}, {date}. {weather} {clothes} Have a great day!',
       dynTitle: '🔢 Phrases with changing values — how it works',
       dynHelp: 'Write a word in curly brackets in a phrase, and it is replaced with the current value when it is spoken:',
       dynTime: '{time} — the time now', dynDay: '{day} — the day of the week', dynDate: '{date} — the date',
@@ -480,6 +487,10 @@
 
   /** Shown once after updating to a version listed here. */
   const WHATS_NEW = {
+    '2.1.2': {
+      he: ['☑️ בוחרים מה ה-HomePod יגיד ב"בוקר טוב": מסמנים ✓ יום, תאריך, שעה, טמפרטורה, מזג אוויר, מה ללבוש וברכת סיום. רואים מיד איך זה יישמע, והמשפט הקיים מתעדכן לבד — בלי ליצור מתג חדש.'],
+      en: ['☑️ Choose what the HomePod says in "Good morning": tick day, date, time, temperature, weather, what to wear and a closing wish. You see right away how it will sound, and the existing phrase updates by itself — no new switch.'],
+    },
     '2.1.1': {
       he: [
         '👕 חדש: {לבוש} — ה-HomePod אומר מה כדאי ללבוש היום לפי התחזית, למשל "בבוקר כדאי ללבוש סווטשירט, ובצהריים אפשר לעבור לחולצה קצרה", ומזכיר מעיל או מטרייה כשצריך.',
@@ -708,7 +719,7 @@
     root.querySelectorAll('[data-ph]').forEach((el) => { el.placeholder = t(el.dataset.ph); });
     renderSpeakers(); renderPhrases(); renderVoiceSelect($('defaultVoice'), cfg.voice, false);
     renderStyleSelect($('defaultStyle'), cfg.style || 'normal', false); refreshState(); renderWebhookExample();
-    renderCartesiaList(); renderClones(); if (typeof renderAlarmSensors === 'function') renderAlarmSensors();
+    renderCartesiaList(); renderClones(); if (typeof renderAlarmSensors === 'function') renderAlarmSensors(); renderMorning();
   }
   root.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
     lang = b.dataset.lang; cfg.language = lang; save(); applyLang();
@@ -1055,14 +1066,52 @@
       btn.disabled = false; btn.textContent = label;
     }
   });
+  // Good morning: the user ticks what to include, and the phrase text is built from that
+  const MORNING_PARTS = ['day', 'date', 'time', 'temp', 'weather', 'clothes', 'end'];
+  const MORNING_DEFAULT = { day: true, date: true, time: false, temp: false, weather: true, clothes: true, end: true };
+  const mSel = () => ({ ...MORNING_DEFAULT, ...((cfg.weather && cfg.weather.morning) || {}) });
+  function morningText(sel, l) {
+    const he = l !== 'en';
+    const out = [he ? 'בוקר טוב!' : 'Good morning!'];
+    if (sel.day && sel.date) out.push(he ? '{יום}, {תאריך}.' : 'It is {day}, {date}.');
+    else if (sel.day) out.push(he ? '{יום}.' : 'It is {day}.');
+    else if (sel.date) out.push(he ? 'היום {תאריך}.' : 'Today is {date}.');
+    if (sel.time) out.push(he ? 'השעה {שעה}.' : 'It is {time}.');
+    if (sel.temp) out.push(he ? 'בחוץ {טמפרטורה} מעלות.' : 'It is {temp} degrees outside.');
+    if (sel.weather) out.push(he ? '{מזג אוויר}' : '{weather}');
+    if (sel.clothes) out.push(he ? '{לבוש}' : '{clothes}');
+    if (sel.end) out.push(he ? 'שיהיה יום מְעוּלֶה!' : 'Have a great day!');
+    return out.join(' ');
+  }
+  const morningName = () => (lang === 'en' ? 'Good morning' : 'בוקר טוב');
+  const findMorning = () => cfg.phrases.find((p) => switchName(p.name || p.text || '') === morningName())
+    || cfg.phrases.find((p) => /בוקר טוב|good morning/i.test(p.name || p.text || ''));
+  function renderMorning() {
+    const sel = mSel();
+    $('mParts').innerHTML = MORNING_PARTS.map((k) => `<label class="form-check-label" style="white-space:nowrap">`
+      + `<input type="checkbox" class="form-check-input" data-mp="${k}" ${sel[k] ? 'checked' : ''} style="position:static; margin-inline-end:4px">${t(`mp_${k}`)}</label>`).join('');
+    $('mPreview').textContent = `${t('mPreview')} ${morningText(sel, lang)}`;
+    $('addMorningBtn').style.display = findMorning() ? 'none' : '';
+    $('mParts').querySelectorAll('[data-mp]').forEach((el) => el.addEventListener('change', () => {
+      wx().morning = { ...mSel(), [el.dataset.mp]: el.checked };
+      const existing = findMorning();
+      if (existing) {
+        existing.name = existing.name || existing.text; // keep the same switch, so automations keep working
+        existing.text = morningText(mSel(), lang);
+        renderPhrases();
+        homebridge.toast.success(t('morningUpdated'));
+      }
+      save(); renderMorning();
+    }));
+  }
   $('addMorningBtn').addEventListener('click', () => {
-    const name = lang === 'en' ? 'Good morning' : 'בוקר טוב';
-    if (cfg.phrases.some((p) => switchName(p.name || p.text || '') === name)) return homebridge.toast.info(t('morningExists'));
-    cfg.phrases.push({ name, text: t('morningText'), style: 'cheerful' });
-    save(); renderPhrases();
+    if (findMorning()) return homebridge.toast.info(t('morningExists'));
+    cfg.phrases.push({ name: morningName(), text: morningText(mSel(), lang), style: 'cheerful' });
+    save(); renderPhrases(); renderMorning();
     homebridge.toast.success(t('morningAdded'));
     if (!(cfg.weather && cfg.weather.location)) $('wxLocation').focus();
   });
+  renderMorning();
   function renderDynExample() {
     const w = cfg.webhook || {};
     const tok = w.token ? `&token=${encodeURIComponent(w.token)}` : '';

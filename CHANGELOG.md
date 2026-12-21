@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.2
+
+- ☑️ **Choose what "Good morning" says** – in the weather card, tick the parts you want: day, date, time, temperature now, weather, what to wear and a closing "Have a great day". A preview shows how it will sound. An existing "Good morning" phrase updates by itself, keeping the same switch, so automations keep working.
+
+- ☑️ **בוחרים מה "בוקר טוב" אומר** – בכרטיס מזג האוויר מסמנים ✓ את מה שרוצים: יום, תאריך, שעה, טמפרטורה עכשיו, מזג אוויר, מה ללבוש וברכת "שיהיה יום מעולה". מתחת רואים איך זה יישמע. משפט "בוקר טוב" קיים מתעדכן לבד ונשאר אותו מתג, כך שהאוטומציות ממשיכות לעבוד.
+
 ## 2.1.1
 
 - 👕 **What to wear today** – new `{clothes}` / `{לבוש}` value: the HomePod says what to wear based on how warm it will feel in the morning, at midday and in the evening, e.g. "In the morning wear a sweatshirt, and at midday you can switch to a T-shirt", and reminds you of a coat or an umbrella when needed.

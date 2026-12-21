@@ -129,9 +129,10 @@ You can type digits. The plugin turns them into Hebrew words before speaking:
 
 ### 🌅 Good morning with today's weather
 1. In the settings, open the **☀️ Weather & good morning** card and type your city (for example `Kfar Yona`). Tap **🔍 Check forecast** to make sure it is found.
-2. Tap **🌅 Add a "Good morning" phrase**. A phrase is added: `Good morning! It is {day}, {date}. {weather} {clothes} Have a great day!` You can change the wording.
-3. Tap **Save** and restart Homebridge.
-4. In Apple Home, create an automation: **A time of day occurs** → 7:00 → turn on **HomePod Good morning**.
+2. Tick ✓ what the HomePod should say: day, date, time, temperature now, weather, what to wear and "Have a great day". The preview below shows how it will sound. If you already have a "Good morning" phrase, it updates by itself — same switch, automations keep working.
+3. Tap **🌅 Add a "Good morning" phrase** (only if you don't have one yet). A phrase is added: `Good morning! It is {day}, {date}. {weather} {clothes} Have a great day!` You can change the wording.
+4. Tap **Save** and restart Homebridge.
+5. In Apple Home, create an automation: **A time of day occurs** → 7:00 → turn on **HomePod Good morning**.
 
 Every morning the HomePod says something like: "Good morning! It is Tuesday, December 22. Today it will be light rain, between 10 and 19 degrees. 65 percent chance of rain. In the morning wear a jacket, and at midday you can switch to a sweatshirt. And don't forget an umbrella."
 The forecast comes from Open-Meteo: free, no key, no sign-up.
