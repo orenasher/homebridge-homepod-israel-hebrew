@@ -215,7 +215,7 @@
       <div class="muted" style="margin-top:6px" data-t="dynHelp"></div>
       <ul class="muted" style="margin:6px 0; padding-inline-start:20px">
         <li data-t="dynTime"></li><li data-t="dynDay"></li><li data-t="dynDate"></li>
-        <li data-t="dynWeather"></li><li data-t="dynTemp"></li><li data-t="dynMore"></li>
+        <li data-t="dynWeather"></li><li data-t="dynClothes"></li><li data-t="dynTemp"></li><li data-t="dynMore"></li>
       </ul>
       <div class="muted" data-t="dynOwn"></div>
       <div class="muted" id="dynExample" dir="ltr" style="margin-top:6px; word-break: break-all;"></div>
@@ -377,12 +377,12 @@
       wxHelp: 'כתבו את העיר שלכם, ואז אפשר להוסיף לכל משפט {מזג אוויר} — ה-HomePod יגיד את התחזית של היום. חינם, בלי מפתח.',
       wxLocation: 'העיר שלך (למשל: כפר יונה)', wxTest: '🔍 בדוק תחזית', wxNoLoc: 'כתוב קודם את שם העיר',
       addMorning: '🌅 הוסף משפט "בוקר טוב"', morningAdded: 'נוסף המשפט "בוקר טוב". אחרי Save והפעלה מחדש צרו אוטומציה בשעה שאתם רוצים, שמדליקה את המתג "HomePod בוקר טוב".', morningExists: 'המשפט "בוקר טוב" כבר קיים',
-      morningText: 'בוקר טוב! {יום}, {תאריך}. {מזג אוויר} שיהיה יום מעולה!',
+      morningText: 'בוקר טוב! {יום}, {תאריך}. {מזג אוויר} {לבוש} שיהיה יום מְעוּלֶה!',
       dynTitle: '🔢 משפטים עם ערך משתנה — איך זה עובד',
       dynHelp: 'כותבים במשפט מילה בתוך סוגריים מסולסלים, והיא מוחלפת בערך העדכני ברגע ההכרזה:',
       dynTime: '{שעה} — השעה עכשיו', dynDay: '{יום} — היום בשבוע', dynDate: '{תאריך} — התאריך',
       dynWeather: '{מזג אוויר} — תחזית היום במשפט אחד', dynTemp: '{טמפרטורה} — כמה מעלות בחוץ עכשיו',
-      dynMore: '{מקסימום} {מינימום} {גשם} — הטמפרטורה הגבוהה, הנמוכה ואחוז הגשם של היום',
+      dynMore: '{מקסימום} {מינימום} {גשם} — הטמפרטורה הגבוהה, הנמוכה ואחוז הגשם של היום', dynClothes: '{לבוש} — מה כדאי ללבוש היום (בבוקר, בצהריים ובערב), ותזכורת למטרייה',
       dynOwn: 'כל שם אחר (למשל {טמפרטורה_בדוד}) מקבל ערך מה-Webhook: בקיצורים באייפון קוראים את מצב החיישן ושולחים אותו בכתובת. למשל:',
       chimeAlways: '🔔 צליל פתיחה', chimeAlwaysHelp: 'צליל לפני המשפט, גם אם הצליל הכללי כבוי',
       addSecurity: '🛡️ הוסף הכרזות אבטחה', securityAdded: 'נוספו הכרזות אבטחה:', securityNone: 'הכרזות האבטחה כבר קיימות',
@@ -464,12 +464,12 @@
       wxHelp: 'Enter your city, then add {weather} to any phrase — the HomePod says today\'s forecast. Free, no key needed.',
       wxLocation: 'Your city (e.g. Tel Aviv)', wxTest: '🔍 Check forecast', wxNoLoc: 'Enter the city first',
       addMorning: '🌅 Add a "Good morning" phrase', morningAdded: 'Added "Good morning". After Save and a restart, create an automation at the time you want that turns on the switch "HomePod Good morning".', morningExists: 'The "Good morning" phrase already exists',
-      morningText: 'Good morning! It is {day}, {date}. {weather} Have a great day!',
+      morningText: 'Good morning! It is {day}, {date}. {weather} {clothes} Have a great day!',
       dynTitle: '🔢 Phrases with changing values — how it works',
       dynHelp: 'Write a word in curly brackets in a phrase, and it is replaced with the current value when it is spoken:',
       dynTime: '{time} — the time now', dynDay: '{day} — the day of the week', dynDate: '{date} — the date',
       dynWeather: '{weather} — today\'s forecast in one sentence', dynTemp: '{temp} — the temperature outside now',
-      dynMore: '{max} {min} {rain} — today\'s high, low and chance of rain',
+      dynMore: '{max} {min} {rain} — today\'s high, low and chance of rain', dynClothes: '{clothes} — what to wear today (morning, midday and evening), plus an umbrella reminder',
       dynOwn: 'Any other name (e.g. {boiler}) gets its value from the webhook: in the iPhone Shortcuts app read the sensor and send it in the address. For example:',
       chimeAlways: '🔔 Chime', chimeAlwaysHelp: 'Play the chime before this phrase, even when the general chime is off',
       addSecurity: '🛡️ Add security announcements', securityAdded: 'Security announcements added:', securityNone: 'The security announcements are already there',
@@ -480,6 +480,16 @@
 
   /** Shown once after updating to a version listed here. */
   const WHATS_NEW = {
+    '2.1.1': {
+      he: [
+        '👕 חדש: {לבוש} — ה-HomePod אומר מה כדאי ללבוש היום לפי התחזית, למשל "בבוקר כדאי ללבוש סווטשירט, ובצהריים אפשר לעבור לחולצה קצרה", ומזכיר מעיל או מטרייה כשצריך.',
+        '🌅 משפט "בוקר טוב" החדש כולל עכשיו גם את {לבוש}, ו"מעולה" נאמר נכון.',
+      ],
+      en: [
+        '👕 New: {clothes} — the HomePod says what to wear today based on the forecast, e.g. "In the morning wear a sweatshirt, and at midday you can switch to a T-shirt", and reminds you of a coat or an umbrella when needed.',
+        '🌅 The new "Good morning" phrase now includes {clothes} too.',
+      ],
+    },
     '2.1.0': {
       he: [
         '🌅 בוקר טוב עם מזג האוויר — בכרטיס החדש "מזג אוויר ובוקר טוב" כותבים את העיר ולוחצים "הוסף משפט בוקר טוב". ה-HomePod יגיד את היום, התאריך ותחזית היום (כולל תזכורת למטרייה).',

@@ -129,11 +129,11 @@ You can type digits. The plugin turns them into Hebrew words before speaking:
 
 ### 🌅 Good morning with today's weather
 1. In the settings, open the **☀️ Weather & good morning** card and type your city (for example `Kfar Yona`). Tap **🔍 Check forecast** to make sure it is found.
-2. Tap **🌅 Add a "Good morning" phrase**. A phrase is added: `Good morning! It is {day}, {date}. {weather} Have a great day!` You can change the wording.
+2. Tap **🌅 Add a "Good morning" phrase**. A phrase is added: `Good morning! It is {day}, {date}. {weather} {clothes} Have a great day!` You can change the wording.
 3. Tap **Save** and restart Homebridge.
 4. In Apple Home, create an automation: **A time of day occurs** → 7:00 → turn on **HomePod Good morning**.
 
-Every morning the HomePod says something like: "Good morning! It is Tuesday, December 22. Today it will be light rain, between 10 and 19 degrees. 65 percent chance of rain — take an umbrella."
+Every morning the HomePod says something like: "Good morning! It is Tuesday, December 22. Today it will be light rain, between 10 and 19 degrees. 65 percent chance of rain. In the morning wear a jacket, and at midday you can switch to a sweatshirt. And don't forget an umbrella."
 The forecast comes from Open-Meteo: free, no key, no sign-up.
 
 ### 🔢 Phrases with changing values
@@ -145,6 +145,7 @@ Write a word in curly brackets and it is replaced with the current value just be
 | `{day}` / `{יום}` | the day of the week |
 | `{date}` / `{תאריך}` | the date |
 | `{weather}` / `{מזג אוויר}` | today's forecast as one sentence |
+| `{clothes}` / `{לבוש}` | what to wear today: morning, midday and evening (by the "feels like" temperature), plus an umbrella reminder |
 | `{temp}` / `{טמפרטורה}` | the temperature outside now |
 | `{max}` `{min}` `{rain}` | today's high, low and chance of rain (%) |
 

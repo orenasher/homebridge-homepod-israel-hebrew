@@ -616,6 +616,11 @@ exit 1
     assert.strictEqual(calls, 2, 'place looked up once, forecast cached');
     assert.strictEqual(await fillText('בדוד {טמפרטורה_בדוד} מעלות', { 'טמפרטורה בדוד': 55 }, { log: quiet, now }), 'בדוד 55 מעלות');
     assert.strictEqual(await fillText('{weather}', {}, { weather: new Weather({}, quiet), log: quiet, now, lang: 'en' }), 'The weather forecast is not available right now.');
+    const { clothesSentence } = require('../src/weather');
+    assert.strictEqual(clothesSentence({ rain: 0, feels: { morning: 14, noon: 25, evening: 14 } }), "בבוקר כדאי ללבוש ג'קט, ובצהריים אפשר לעבור לחולצה קצרה.");
+    assert.strictEqual(clothesSentence({ rain: 70, feels: { morning: 17, noon: 17, evening: 17 } }), 'היום כדאי ללבוש סווטשירט. ואל תשכחו מטרייה.');
+    const both = await fillText('{מזג אוויר} {לבוש}', {}, { weather: w, log: quiet, now });
+    assert.strictEqual((both.match(/מטרייה/g) || []).length, 1, `umbrella said once: ${both}`);
   }
 
   // music that was playing continues after the announcement (on by default)

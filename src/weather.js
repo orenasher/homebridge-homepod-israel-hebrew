@@ -85,6 +85,7 @@ class Weather {
     const url = `${FORECAST_URL}?latitude=${p.latitude}&longitude=${p.longitude}`
       + '&current=temperature_2m,weather_code'
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+      + '&hourly=apparent_temperature'
       + '&timezone=auto&forecast_days=1';
     const d = await getJson(url, this.fetch);
     const daily = d.daily || {};
@@ -96,6 +97,8 @@ class Weather {
       rain: round(pick('precipitation_probability_max')),
       code: Number(pick('weather_code') ?? (d.current && d.current.weather_code) ?? 0),
       place: p.name,
+      // how warm it feels in the morning, at midday and in the evening (for {clothes})
+      feels: feelsByPart(d.hourly),
     };
     this.cache = { at: Date.now(), data };
     return data;
@@ -107,20 +110,86 @@ class Weather {
   }
 }
 
-function weatherSentence(w0, lang = 'he') {
+/** Average "feels like" temperature for morning (7–9), midday (12–15) and evening (18–21). */
+function feelsByPart(hourly) {
+  const out = { morning: null, noon: null, evening: null };
+  if (!hourly || !Array.isArray(hourly.time) || !Array.isArray(hourly.apparent_temperature)) return out;
+  const parts = { morning: [7, 9], noon: [12, 15], evening: [18, 21] };
+  for (const [part, [from, to]] of Object.entries(parts)) {
+    const vals = [];
+    hourly.time.forEach((t, i) => {
+      const h = Number(String(t).slice(11, 13));
+      const v = Number(hourly.apparent_temperature[i]);
+      if (h >= from && h <= to && Number.isFinite(v)) vals.push(v);
+    });
+    if (vals.length) out[part] = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  }
+  return out;
+}
+
+// What to wear by "feels like" temperature, from warmest to coldest
+const CLOTHES = {
+  he: [[24, 'חולצה קצרה'], [20, 'חולצה ארוכה דקה'], [16, 'סווטשירט'], [12, "ג'קט"], [-99, 'מעיל חם']],
+  en: [[24, 'a T-shirt'], [20, 'a light long-sleeve shirt'], [16, 'a sweatshirt'], [12, 'a jacket'], [-99, 'a warm coat']],
+};
+
+function clothesLevel(t) {
+  return CLOTHES.he.findIndex(([min]) => t >= min);
+}
+
+/**
+ * Advice on what to wear today, e.g. "בבוקר כדאי ללבוש סווטשירט, ובצהריים אפשר לעבור לחולצה קצרה."
+ * @param {object} w result of today()
+ * @param {string} lang
+ * @param {boolean} [umbrella=true] add an umbrella reminder when rain is likely
+ */
+function clothesSentence(w, lang = 'he', umbrella = true) {
+  const list = CLOTHES[lang] || CLOTHES.he;
+  const f = w.feels || {};
+  const morning = f.morning ?? f.noon ?? w.min;
+  const noon = f.noon ?? w.max;
+  const evening = f.evening;
+  const lm = clothesLevel(morning);
+  const ln = clothesLevel(noon);
+  const item = (l) => list[l][1];
+  const en = lang === 'en';
+  let s;
+  if (lm === ln) {
+    s = en ? `Today, ${item(lm)} will be just right.` : `היום כדאי ללבוש ${item(lm)}.`;
+  } else if (ln < lm) {
+    // warmer at midday
+    s = en ? `In the morning wear ${item(lm)}, and at midday you can switch to ${item(ln)}.`
+      : `בבוקר כדאי ללבוש ${item(lm)}, ובצהריים אפשר לעבור ל${item(ln)}.`;
+  } else {
+    s = en ? `In the morning ${item(lm)} is enough, but it gets colder at midday — take ${item(ln)}.`
+      : `בבוקר מספיק ${item(lm)}, אבל בצהריים מתקרר, כדאי לקחת ${item(ln)}.`;
+  }
+  if (evening !== null && evening !== undefined) {
+    const le = clothesLevel(evening);
+    if (le > Math.max(ln, lm)) {
+      const colder = ln > lm; // it was already getting colder at midday
+      if (en) s += colder ? ` And in the evening it gets even colder — ${item(le)} too.` : ` It gets cold in the evening, so take ${item(le)} too.`;
+      else s += colder ? ` ובערב עוד יותר קר, אז כדאי גם ${item(le)}.` : ` בערב מתקרר, אז כדאי לקחת גם ${item(le)}.`;
+    }
+  }
+  if (umbrella && w.rain >= 50) s += en ? ' And don\'t forget an umbrella.' : ' ואל תשכחו מטרייה.';
+  return s;
+}
+
+function weatherSentence(w0, lang = 'he', umbrella = true) {
   const minus = lang === 'en' ? 'minus ' : 'מינוס ';
   const deg = (n) => (n < 0 ? `${minus}${-n}` : String(n));
   const w = { ...w0, min: deg(w0.min), max: deg(w0.max) };
   const desc = describe(w.code, lang);
   if (lang === 'en') {
     let s = `Today it will be ${desc}, between ${w.min} and ${w.max} degrees.`;
-    if (w.rain >= 50) s += ` ${w.rain} percent chance of rain — take an umbrella.`;
+    if (w.rain >= 50) s += umbrella ? ` ${w.rain} percent chance of rain — take an umbrella.` : ` ${w.rain} percent chance of rain.`;
     else if (w.rain >= 20) s += ` ${w.rain} percent chance of rain.`;
     else s += ' No rain expected.';
     return s;
   }
   let s = `היום ${desc}, בין ${w.min} ל-${w.max} מעלות.`;
-  if (w.rain >= 50) s += ` סיכוי לגשם ${w.rain} אחוז, כדאי לקחת מטרייה.`;
+  if (w.rain >= 50) s += umbrella ? ` סיכוי לגשם ${w.rain} אחוז, כדאי לקחת מטרייה.` : ` סיכוי לגשם ${w.rain} אחוז.`;
   else if (w.rain >= 20) s += ` סיכוי לגשם ${w.rain} אחוז.`;
   else s += ' לא צפוי גשם.';
   return s;
@@ -134,4 +203,4 @@ function round(v) {
   return Number.isFinite(Number(v)) ? Math.round(Number(v)) : 0;
 }
 
-module.exports = { Weather, weatherSentence, describe };
+module.exports = { Weather, weatherSentence, clothesSentence, describe };

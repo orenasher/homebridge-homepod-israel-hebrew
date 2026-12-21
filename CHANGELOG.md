@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.1
+
+- 👕 **What to wear today** – new `{clothes}` / `{לבוש}` value: the HomePod says what to wear based on how warm it will feel in the morning, at midday and in the evening, e.g. "In the morning wear a sweatshirt, and at midday you can switch to a T-shirt", and reminds you of a coat or an umbrella when needed.
+- 🌅 The "Good morning" phrase added from the settings now includes `{clothes}`, and "מעולה" is pronounced correctly.
+- Existing phrases, switches and automations stay exactly the same.
+
+- 👕 **מה ללבוש היום** – ערך חדש `{לבוש}`: ה-HomePod אומר מה כדאי ללבוש לפי הטמפרטורה המורגשת בבוקר, בצהריים ובערב, למשל "בבוקר כדאי ללבוש סווטשירט, ובצהריים אפשר לעבור לחולצה קצרה", ומזכיר מעיל או מטרייה כשצריך.
+- 🌅 משפט "בוקר טוב" שמוסיפים מההגדרות כולל עכשיו גם את `{לבוש}`, ו"מעולה" נאמר נכון.
+- המשפטים, המתגים והאוטומציות הקיימים נשארים בדיוק אותו דבר.
+
 ## 2.1.0
 
 - 🌅 **Good morning with today's weather** – a new "Weather & good morning" card: enter your city, tap "Add a Good morning phrase", and create an automation at the time you want. The HomePod says the day, the date and today's forecast (sky, high and low, chance of rain, and a reminder to take an umbrella). Free, no key needed (Open-Meteo).
