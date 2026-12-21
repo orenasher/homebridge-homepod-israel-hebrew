@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.3
+
+- 📋 **Settings first, phrases last** – the settings screen now shows all the settings (voice, general settings, HomePods, weather & good morning, alarm, voice cloning, webhook and advanced) at the top, and the list of phrases at the end. With many phrases there is no more scrolling past all of them to reach the settings.
+
+- 📋 **ההגדרות קודם, המשפטים בסוף** – במסך ההגדרות כל ההגדרות (קול, הגדרות כלליות, HomePods, מזג אוויר ובוקר טוב, אזעקה, שיבוט קול, Webhook ומתקדם) נמצאות עכשיו למעלה, ורשימת המשפטים בסוף. כשיש הרבה משפטים, כבר לא צריך לגלול מעבר לכולם כדי להגיע להגדרות.
+
 ## 2.1.2
 
 - ☑️ **Choose what "Good morning" says** – in the weather card, tick the parts you want: day, date, time, temperature now, weather, what to wear and a closing "Have a great day". A preview shows how it will sound. An existing "Good morning" phrase updates by itself, keeping the same switch, so automations keep working.

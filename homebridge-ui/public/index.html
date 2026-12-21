@@ -182,24 +182,6 @@
     <div id="scanResults" style="margin-top:10px"></div>
   </div>
 
-  <!-- Phrases -->
-  <div class="card">
-    <h5 data-t="phrasesTitle"></h5>
-    <div class="muted" style="margin-bottom:8px" data-t="phrasesHelp"></div>
-    <div id="phrases"></div>
-    <button id="addPhraseBtn" class="btn btn-primary btn-sm" data-t="addPhrase"></button>
-    <button id="addSecurityBtn" class="btn btn-outline-primary btn-sm" data-t="addSecurity" style="margin-inline-start:6px"></button>
-    <div class="form-check" style="margin-top:12px">
-      <input id="groupSwitches" type="checkbox" class="form-check-input">
-      <label for="groupSwitches" class="form-check-label" data-t="groupSwitches"></label>
-    </div>
-    <div id="groupBox" style="display:none; margin-top:6px">
-      <label data-t="groupName"></label>
-      <input id="groupName" type="text" class="form-control">
-      <div class="muted" style="margin-top:4px" data-t="groupHelp"></div>
-    </div>
-  </div>
-
   <!-- Weather + changing values -->
   <div class="card">
     <h5 data-t="wxTitle"></h5>
@@ -293,6 +275,26 @@
       <label data-t="pythonPath" style="margin-top:6px"></label>
       <input id="pythonPath" type="text" class="form-control" dir="ltr" placeholder="/path/to/python">
     </details>
+  </div>
+
+  <!-- Phrases (last, so the settings above are easy to reach even with many phrases) -->
+  <div class="card">
+    <h5 data-t="phrasesTitle"></h5>
+    <div class="muted" style="margin-bottom:8px" data-t="phrasesHelp"></div>
+    <div class="form-check" style="margin-bottom:4px">
+      <input id="groupSwitches" type="checkbox" class="form-check-input">
+      <label for="groupSwitches" class="form-check-label" data-t="groupSwitches"></label>
+    </div>
+    <div id="groupBox" style="display:none; margin:6px 0 10px">
+      <label data-t="groupName"></label>
+      <input id="groupName" type="text" class="form-control">
+      <div class="muted" style="margin-top:4px" data-t="groupHelp"></div>
+    </div>
+    <div style="margin-bottom:10px">
+      <button id="addPhraseBtn" class="btn btn-primary btn-sm" data-t="addPhrase"></button>
+      <button id="addSecurityBtn" class="btn btn-outline-primary btn-sm" data-t="addSecurity" style="margin-inline-start:6px"></button>
+    </div>
+    <div id="phrases"></div>
   </div>
 
   <div class="muted" style="text-align:center">
@@ -487,6 +489,10 @@
 
   /** Shown once after updating to a version listed here. */
   const WHATS_NEW = {
+    '2.1.3': {
+      he: ['📋 מסך ההגדרות מסודר מחדש: כל ההגדרות למעלה, ורשימת המשפטים בסוף — לא צריך לגלול מעבר לכל המשפטים כדי להגיע להגדרות.'],
+      en: ['📋 The settings screen is reorganized: all settings are at the top and the list of phrases is at the end — no more scrolling past all your phrases to reach the settings.'],
+    },
     '2.1.2': {
       he: ['☑️ בוחרים מה ה-HomePod יגיד ב"בוקר טוב": מסמנים ✓ יום, תאריך, שעה, טמפרטורה, מזג אוויר, מה ללבוש וברכת סיום. רואים מיד איך זה יישמע, והמשפט הקיים מתעדכן לבד — בלי ליצור מתג חדש.'],
       en: ['☑️ Choose what the HomePod says in "Good morning": tick day, date, time, temperature, weather, what to wear and a closing wish. You see right away how it will sound, and the existing phrase updates by itself — no new switch.'],
