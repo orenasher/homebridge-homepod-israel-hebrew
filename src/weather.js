@@ -8,6 +8,14 @@
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const CACHE_MS = 15 * 60 * 1000;
+const fs = require('fs');
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Local date as YYYY-MM-DD. */
+function localDay(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 // WMO weather codes → short descriptions
 const CODES = {
@@ -35,8 +43,8 @@ function describe(code, lang) {
   return known.length ? map[known[0]] : '';
 }
 
-async function getJson(url, fetchImpl) {
-  const res = await fetchImpl(url, { signal: AbortSignal.timeout(10000) });
+async function getJson(url, fetchImpl, timeoutMs = 10000) {
+  const res = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error(`weather service answered ${res.status}`);
   return res.json();
 }
@@ -46,13 +54,45 @@ class Weather {
    * @param {object} cfg {location, latitude, longitude}
    * @param {object} log
    * @param {Function} [fetchImpl] for tests
+   * @param {{file?: string, retryDelayMs?: number}} [opts] file: where the last forecast is kept (survives restarts)
    */
-  constructor(cfg, log, fetchImpl) {
+  constructor(cfg, log, fetchImpl, opts = {}) {
     this.cfg = cfg || {};
     this.log = log;
     this.fetch = fetchImpl || globalThis.fetch;
+    this.file = opts.file || null;
+    this.retryDelayMs = opts.retryDelayMs ?? 3000;
     this.place = null;
     this.cache = null;
+    this.inflight = null;
+    this.loadSaved();
+  }
+
+  /** The last forecast saved on disk, if it is for the same place. */
+  loadSaved() {
+    if (!this.file) return;
+    try {
+      const saved = JSON.parse(fs.readFileSync(this.file, 'utf8'));
+      if (saved && saved.key === this.placeKey() && saved.data) {
+        this.cache = { at: saved.at, data: saved.data };
+        if (saved.place) this.place = saved.place;
+      }
+    } catch { /* no saved forecast yet */ }
+  }
+
+  save() {
+    if (!this.file || !this.cache) return;
+    try {
+      fs.mkdirSync(require('path').dirname(this.file), { recursive: true });
+      fs.writeFileSync(this.file, JSON.stringify({ key: this.placeKey(), place: this.place, ...this.cache }));
+    } catch (err) {
+      this.log.debug(`Weather: could not save the forecast: ${err.message}`);
+    }
+  }
+
+  placeKey() {
+    const c = this.cfg;
+    return `${String(c.location || '').trim()}|${c.latitude ?? ''}|${c.longitude ?? ''}`;
   }
 
   get configured() {
@@ -70,24 +110,70 @@ class Weather {
     if (!name) throw new Error('no weather location set — add your city in the plugin settings');
     if (this.place && this.place.query === name) return this.place;
     const url = `${GEOCODE_URL}?count=1&language=he&format=json&name=${encodeURIComponent(name)}`;
-    const data = await getJson(url, this.fetch);
+    let data;
+    for (let i = 0; ; i++) {
+      try { data = await getJson(url, this.fetch); break; } catch (err) {
+        if (i >= 2) throw err;
+        await sleep(this.retryDelayMs);
+      }
+    }
     const hit = data && data.results && data.results[0];
     if (!hit) throw new Error(`could not find the place "${name}" — try a nearby city or enter latitude/longitude`);
     this.place = { query: name, latitude: hit.latitude, longitude: hit.longitude, name: hit.name };
+    this.save();
     this.log.info(`Weather location: ${hit.name}${hit.country ? `, ${hit.country}` : ''} (${hit.latitude}, ${hit.longitude})`);
     return this.place;
   }
 
-  /** Today's forecast: {now, min, max, rain, code, place}. Cached for 15 minutes. */
+  /**
+   * Today's forecast: {now, min, max, rain, code, place, day}. Cached for 15 minutes.
+   * The weather service sometimes does not answer in time (e.g. early in the morning), so:
+   * it tries up to 3 times, and if it still fails, today's last forecast is used instead.
+   */
   async today() {
-    if (this.cache && Date.now() - this.cache.at < CACHE_MS) return this.cache.data;
+    if (this.cache && Date.now() - this.cache.at < CACHE_MS && this.cache.data.day === localDay()) return this.cache.data;
+    if (!this.inflight) this.inflight = this.refresh().finally(() => { this.inflight = null; });
+    return this.inflight;
+  }
+
+  async refresh() {
+    const stale = this.cache && this.cache.data.day === localDay() ? this.cache : null;
+    // with today's forecast at hand, don't keep the announcement waiting for long
+    const attempts = stale ? 2 : 3;
+    let lastErr;
+    for (let i = 0; i < attempts; i++) {
+      try {
+        const data = await this.fetchToday(stale ? 6000 : 10000);
+        this.cache = { at: Date.now(), data };
+        this.save();
+        return data;
+      } catch (err) {
+        lastErr = err;
+        if (i < attempts - 1) await sleep(this.retryDelayMs);
+      }
+    }
+    if (stale) {
+      const at = new Date(stale.at);
+      this.log.warn(`Weather: ${lastErr.message} — using the forecast from ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}.`);
+      return stale.data;
+    }
+    throw lastErr;
+  }
+
+  /** Get the forecast ahead of time, so it is ready when an announcement needs it. */
+  prefetch() {
+    if (!this.configured) return;
+    this.today().catch((err) => this.log.debug(`Weather (ahead of time): ${err.message}`));
+  }
+
+  async fetchToday(timeoutMs) {
     const p = await this.locate();
     const url = `${FORECAST_URL}?latitude=${p.latitude}&longitude=${p.longitude}`
       + '&current=temperature_2m,weather_code'
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
       + '&hourly=apparent_temperature'
       + '&timezone=auto&forecast_days=1';
-    const d = await getJson(url, this.fetch);
+    const d = await getJson(url, this.fetch, timeoutMs);
     const daily = d.daily || {};
     const pick = (k) => (Array.isArray(daily[k]) ? daily[k][0] : undefined);
     const data = {
@@ -97,6 +183,7 @@ class Weather {
       rain: round(pick('precipitation_probability_max')),
       code: Number(pick('weather_code') ?? (d.current && d.current.weather_code) ?? 0),
       place: p.name,
+      day: (Array.isArray(daily.time) && daily.time[0]) || localDay(),
       // how warm it feels in the morning, at midday and in the evening (for {clothes})
       feels: feelsByPart(d.hourly),
     };
@@ -203,4 +290,4 @@ function round(v) {
   return Number.isFinite(Number(v)) ? Math.round(Number(v)) : 0;
 }
 
-module.exports = { Weather, weatherSentence, clothesSentence, describe };
+module.exports = { Weather, weatherSentence, clothesSentence, describe, localDay };

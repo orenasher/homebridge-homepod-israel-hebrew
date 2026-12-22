@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.4
+
+- ☀️ **More reliable weather** – the weather service sometimes does not answer in time (seen early in the morning), and the announcement said the forecast was not available. Now today's forecast is fetched ahead of time and refreshed every hour, a request that fails is tried again, and if the service is still down, today's latest forecast is used. The last forecast is also kept across restarts.
+
+- ☀️ **מזג אוויר אמין יותר** – לפעמים שירות מזג האוויר לא עונה בזמן (קרה מוקדם בבוקר), וההכרזה אמרה שהתחזית לא זמינה. עכשיו תחזית היום מגיעה מראש ומתעדכנת כל שעה, בקשה שנכשלת נשלחת שוב, ואם השירות עדיין לא זמין משתמשים בתחזית האחרונה של אותו יום. התחזית האחרונה נשמרת גם אחרי הפעלה מחדש.
+
 ## 2.1.3
 
 - 📋 **Settings first, phrases last** – the settings screen now shows all the settings (voice, general settings, HomePods, weather & good morning, alarm, voice cloning, webhook and advanced) at the top, and the list of phrases at the end. With many phrases there is no more scrolling past all of them to reach the settings.

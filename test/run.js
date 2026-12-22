@@ -616,6 +616,27 @@ exit 1
     assert.strictEqual(calls, 2, 'place looked up once, forecast cached');
     assert.strictEqual(await fillText('בדוד {טמפרטורה_בדוד} מעלות', { 'טמפרטורה בדוד': 55 }, { log: quiet, now }), 'בדוד 55 מעלות');
     assert.strictEqual(await fillText('{weather}', {}, { weather: new Weather({}, quiet), log: quiet, now, lang: 'en' }), 'The weather forecast is not available right now.');
+    // the weather service does not answer: retry, then fall back to today's saved forecast
+    {
+      const os = require('os');
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'wx-')), 'weather.json');
+      let fail = 0;
+      const flaky = async (url) => {
+        if (!url.includes('geocoding') && fail > 0) { fail--; throw new Error('The operation was aborted due to timeout'); }
+        return fakeFetch(url);
+      };
+      const w1 = new Weather({ location: 'כפר יונה' }, quiet, flaky, { file, retryDelayMs: 1 });
+      fail = 2; // fails twice, works the third time
+      assert.strictEqual((await w1.today()).max, 19);
+      // after a restart: the saved forecast is used when the service is down
+      const w2 = new Weather({ location: 'כפר יונה' }, quiet, flaky, { file, retryDelayMs: 1 });
+      w2.cache.at -= 60 * 60 * 1000; // an hour old
+      fail = 99;
+      assert.strictEqual((await w2.today()).max, 19, 'falls back to today\'s saved forecast');
+      // a different city does not use the saved forecast
+      const w3 = new Weather({ location: 'אילת' }, quiet, flaky, { file, retryDelayMs: 1 });
+      assert.strictEqual(w3.cache, null);
+    }
     const { clothesSentence } = require('../src/weather');
     assert.strictEqual(clothesSentence({ rain: 0, feels: { morning: 14, noon: 25, evening: 14 } }), "בבוקר כדאי ללבוש ג'קט, ובצהריים אפשר לעבור לחולצה קצרה.");
     assert.strictEqual(clothesSentence({ rain: 70, feels: { morning: 17, noon: 17, evening: 17 } }), 'היום כדאי ללבוש סווטשירט. ואל תשכחו מטרייה.');

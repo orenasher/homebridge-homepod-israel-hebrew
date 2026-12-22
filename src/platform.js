@@ -99,6 +99,7 @@ class HomePodIsraelHebrewPlatform {
     api.on('shutdown', () => {
       if (this.server) this.server.close();
       if (this.pingTimer) clearInterval(this.pingTimer);
+      if (this.weatherTimer) clearInterval(this.weatherTimer);
       if (this.alarm) this.alarm.stop();
       if (this.engine) this.engine.stopDaemon();
     });
@@ -117,7 +118,14 @@ class HomePodIsraelHebrewPlatform {
     const cfg = this.config;
     moveAudioIntoCache(this.api.user.storagePath(), this.log);
     this.tts = new TtsService(cfg.tts || {}, audioDir(this.api.user.storagePath()), this.log);
-    this.weather = new Weather(cfg.weather || {}, this.log);
+    this.weather = new Weather(cfg.weather || {}, this.log, undefined, {
+      file: path.join(this.api.user.storagePath(), CACHE_DIR, 'weather.json'),
+    });
+    // phrases that say the weather: keep today's forecast ready, refreshed every hour
+    if (this.weather.configured && (cfg.phrases || []).some((p) => /\{[^}]*\}/.test((p && p.text) || ''))) {
+      setTimeout(() => this.weather.prefetch(), 20000);
+      this.weatherTimer = setInterval(() => this.weather.prefetch(), 60 * 60 * 1000);
+    }
     this.engine = new PyatvEnv(this.log, { pythonPath: cfg.pythonPath, storagePath: this.api.user.storagePath() });
 
     for (const s of cfg.speakers || []) {
