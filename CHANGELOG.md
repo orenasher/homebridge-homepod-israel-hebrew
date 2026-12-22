@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.5
+
+- 📅 **Hebrew date** – new `{hebdate}` / `{תאריך עברי}` value, and a "Hebrew date" tick box in "Good morning". The HomePod says e.g. "12 Tevet 5787" (in Hebrew: "י״ב בטבת תשפ״ז", with the day read letter by letter). It needs no internet.
+
+- 📅 **תאריך עברי** – ערך חדש `{תאריך עברי}`, ותיבת סימון "תאריך עברי" ב"בוקר טוב". ה-HomePod יגיד למשל "י״ב בטבת תשפ״ז", והיום נקרא אות אחר אות: "יוּד בֵּית". לא צריך אינטרנט.
+
 ## 2.1.4
 
 - ☀️ **More reliable weather** – the weather service sometimes does not answer in time (seen early in the morning), and the announcement said the forecast was not available. Now today's forecast is fetched ahead of time and refreshed every hour, a request that fails is tried again, and if the service is still down, today's latest forecast is used. The last forecast is also kept across restarts.

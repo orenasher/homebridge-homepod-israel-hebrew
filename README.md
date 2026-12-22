@@ -129,7 +129,7 @@ You can type digits. The plugin turns them into Hebrew words before speaking:
 
 ### 🌅 Good morning with today's weather
 1. In the settings, open the **☀️ Weather & good morning** card and type your city (for example `Kfar Yona`). Tap **🔍 Check forecast** to make sure it is found.
-2. Tick ✓ what the HomePod should say: day, date, time, temperature now, weather, what to wear and "Have a great day". The preview below shows how it will sound. If you already have a "Good morning" phrase, it updates by itself — same switch, automations keep working.
+2. Tick ✓ what the HomePod should say: day, date, Hebrew date, time, temperature now, weather, what to wear and "Have a great day". The preview below shows how it will sound. If you already have a "Good morning" phrase, it updates by itself — same switch, automations keep working.
 3. Tap **🌅 Add a "Good morning" phrase** (only if you don't have one yet). A phrase is added: `Good morning! It is {day}, {date}. {weather} {clothes} Have a great day!` You can change the wording.
 4. Tap **Save** and restart Homebridge.
 5. In Apple Home, create an automation: **A time of day occurs** → 7:00 → turn on **HomePod Good morning**.
@@ -145,6 +145,7 @@ Write a word in curly brackets and it is replaced with the current value just be
 | `{time}` / `{שעה}` | the time now |
 | `{day}` / `{יום}` | the day of the week |
 | `{date}` / `{תאריך}` | the date |
+| `{hebdate}` / `{תאריך עברי}` | the Hebrew date (e.g. 12 Tevet 5787; in Hebrew: י״ב בטבת תשפ״ז) |
 | `{weather}` / `{מזג אוויר}` | today's forecast as one sentence |
 | `{clothes}` / `{לבוש}` | what to wear today: morning, midday and evening (by the "feels like" temperature), plus an umbrella reminder |
 | `{temp}` / `{טמפרטורה}` | the temperature outside now |

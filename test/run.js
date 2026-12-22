@@ -637,6 +637,8 @@ exit 1
       const w3 = new Weather({ location: 'אילת' }, quiet, flaky, { file, retryDelayMs: 1 });
       assert.strictEqual(w3.cache, null);
     }
+    assert.strictEqual(await fillText('{תאריך עברי}', {}, { now: new Date(2026, 11, 22) }), 'יוּד בֵּית בטבת, תשפ״ז');
+    assert.strictEqual(await fillText('{hebdate}', {}, { now: new Date(2026, 11, 25), lang: 'en' }), '15 Tevet 5787');
     const { clothesSentence } = require('../src/weather');
     assert.strictEqual(clothesSentence({ rain: 0, feels: { morning: 14, noon: 25, evening: 14 } }), "בבוקר כדאי ללבוש ג'קט, ובצהריים אפשר לעבור לחולצה קצרה.");
     assert.strictEqual(clothesSentence({ rain: 70, feels: { morning: 17, noon: 17, evening: 17 } }), 'היום כדאי ללבוש סווטשירט. ואל תשכחו מטרייה.');
