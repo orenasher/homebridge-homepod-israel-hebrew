@@ -510,7 +510,8 @@ exit 1
     assert.strictEqual(hebrewNumbers('לילה טוב השעה 8 בערב'), 'לילה טוב השעה שמונה בערב');
     assert.strictEqual(hebrewNumbers('השעה 20:00'), 'השעה שמונה בערב');
     assert.strictEqual(hebrewNumbers('השעה 20:00 בערב'), 'השעה שמונה בערב');
-    assert.strictEqual(hebrewNumbers('7:30'), 'שבע וחצי בבוקר');
+    assert.strictEqual(hebrewNumbers('7:30'), 'שֶׁבַע וחצי בבוקר');
+    assert.strictEqual(hebrewNumbers('השעה 07:00'), 'השעה שֶׁבַע בבוקר');
     assert.strictEqual(hebrewNumbers('ב-8 בבוקר'), 'בשמונה בבוקר');
     assert.strictEqual(hebrewNumbers('סוללה 15%'), 'סוללה חמש עשרה אחוז');
     assert.strictEqual(hebrewNumbers('1,500'), 'אלף וחמש מאות');

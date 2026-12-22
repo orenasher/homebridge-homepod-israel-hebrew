@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.6
+
+- 🗣️ **Hebrew numbers pronounced correctly** – numbers and times are written out as Hebrew words before speaking, and "שבע" (7) was read "shiv'a" instead of "sheva" (e.g. "השעה שבע בבוקר"). It now has vowel marks, as do "תשע", "עשר", "שבע עשרה" and "תשע עשרה". Phrases with these numbers are recorded again once, automatically.
+
+- 🗣️ **הגייה נכונה של מספרים** – מספרים ושעות נכתבים כמילים לפני ההקראה, ו"שבע" נקרא "שבעה" במקום "שֶׁבַע" (למשל "השעה שבע בבוקר"). עכשיו יש לו ניקוד, וגם ל"תשע", "עשר", "שבע עשרה" ו"תשע עשרה". משפטים עם המספרים האלה מוקלטים מחדש פעם אחת, אוטומטית.
+
 ## 2.1.5
 
 - 📅 **Hebrew date** – new `{hebdate}` / `{תאריך עברי}` value, and a "Hebrew date" tick box in "Good morning". The HomePod says e.g. "12 Tevet 5787" (in Hebrew: "י״ב בטבת תשפ״ז", with the day read letter by letter). It needs no internet.
