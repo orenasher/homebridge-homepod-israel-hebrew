@@ -486,6 +486,33 @@ exit 1
     await cp.say('רגיל', { speakers: ['מטבח'] });
     assert.strictEqual(speakCalls().pop().files.length, 1, 'no chime when disabled');
 
+    // quiet hours for the bedroom only: the kitchen keeps speaking normally
+    {
+      const kitchenHost = cp.speakers.get('מטבח').host;
+      const bedroomHost = cp.speakers.get('חדר שינה הורים').host;
+      const allDay = { enabled: true, start: '00:00', end: '23:59', speakers: ['חדר שינה הורים'] };
+      const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+      if (nowMin < 23 * 60 + 59) {
+        cp.config = { ...cp.config, quietHours: { ...allDay, mode: 'mute' } };
+        fs.rmSync(callsLog, { force: true });
+        const r = await cp.say('רגיל', { speakers: ['מטבח', 'חדר שינה הורים'] });
+        assert.deepStrictEqual(r.speakers, ['מטבח'], 'muted only in the bedroom');
+        assert.deepStrictEqual(speakCalls().map((c) => c.host), [kitchenHost]);
+        const rb = await cp.say('רגיל', { speakers: ['חדר שינה הורים'] });
+        assert.strictEqual(rb.quiet, 'muted');
+        const ru = await cp.say('אזעקה', { speakers: ['חדר שינה הורים'], urgent: true });
+        assert.deepStrictEqual(ru.speakers, ['חדר שינה הורים'], 'urgent still plays in the bedroom');
+
+        cp.config = { ...cp.config, quietHours: { ...allDay, mode: 'lower', volume: 10 } };
+        fs.rmSync(callsLog, { force: true });
+        await cp.say('רגיל', { speakers: ['מטבח', 'חדר שינה הורים'], volume: 70 });
+        const byHost = Object.fromEntries(speakCalls().map((c) => [c.host, c.volume]));
+        assert.strictEqual(byHost[kitchenHost], 70, 'kitchen at the normal volume');
+        assert.strictEqual(byHost[bedroomHost], 10, 'bedroom lowered');
+      }
+      cp.config = { ...cp.config, quietHours: { enabled: false } };
+    }
+
     // per-phrase chime: on even when the general chime is off, or skipped
     assert.strictEqual(cp.chimeFor(false, true) && /chime-dingdong/.test(cp.chimeFor(false, true)), true, 'phrase chime with general chime off');
     assert.ok(/chime-urgent/.test(cp.chimeFor(true, true)), 'urgent phrase chime → urgent beeps');

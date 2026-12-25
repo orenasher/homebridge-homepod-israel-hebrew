@@ -74,6 +74,12 @@ function quietNow(config, date = new Date()) {
   return { mute: q.mode === 'mute', volume: Number.isFinite(vol) ? Math.max(0, Math.min(100, vol)) : 25 };
 }
 
+/** Names of the HomePods the quiet hours apply to, or null for all of them. */
+function quietSpeakers(config) {
+  const list = ((config.quietHours && config.quietHours.speakers) || []).filter(Boolean);
+  return list.length ? new Set(list) : null;
+}
+
 const MAX_GROUP_SWITCHES = 90; // per group accessory; HomeKit allows about 100 services per accessory
 
 class HomePodIsraelHebrewPlatform {
@@ -403,11 +409,22 @@ class HomePodIsraelHebrewPlatform {
     const tag0 = label ? `"${label}"` : `"${String(rawText).slice(0, 40)}"`;
 
     // Quiet hours: lower the volume or stay silent — urgent announcements always play normally.
+    // They can apply to some HomePods only (e.g. the bedroom); the others play as usual.
     const quiet = urgent ? null : quietNow(this.config);
+    const quietSet = quiet ? quietSpeakers(this.config) : null;
+    const isQuiet = (s) => !!quiet && (!quietSet || quietSet.has(s.name));
+    let playTargets = targets;
     if (quiet && quiet.mute) {
-      this.log.info(`Quiet hours — ${tag0} was not played.`);
-      return { voice: null, cached: false, speakers: [], failed: [], quiet: 'muted' };
+      playTargets = targets.filter((s) => !isQuiet(s));
+      if (!playTargets.length) {
+        this.log.info(`Quiet hours — ${tag0} was not played.`);
+        return { voice: null, cached: false, speakers: [], failed: [], quiet: 'muted' };
+      }
+      if (playTargets.length < targets.length) {
+        this.log.info(`Quiet hours — ${tag0} is not played on ${targets.filter(isQuiet).map((s) => s.name).join(' + ')}.`);
+      }
     }
+    const lowered = quiet && !quiet.mute ? playTargets.filter(isQuiet) : [];
 
     const started = Date.now();
     // "{weather}", "{time}", "{temp}"… are filled in now, just before speaking
@@ -415,30 +432,31 @@ class HomePodIsraelHebrewPlatform {
       ? await fillText(rawText, values, { weather: this.weather, log: this.log })
       : rawText;
     const audio = await this.tts.getAudio(text, voice || this.defaultVoice, style || this.config.style);
-    this.log.info(`Speaking ${tag0}${urgent ? ' (urgent)' : ''} on ${targets.map((s) => s.name).join(' + ')} `
-      + `(${audio.voice}${audio.cached ? ', cached' : ''}${quiet ? `, quiet hours ${quiet.volume}%` : ''}, ready in ${Date.now() - started} ms)`);
+    const quietNote = lowered.length ? `, quiet hours ${quiet.volume}%${lowered.length < playTargets.length ? ` on ${lowered.map((s) => s.name).join(' + ')}` : ''}` : '';
+    this.log.info(`Speaking ${tag0}${urgent ? ' (urgent)' : ''} on ${playTargets.map((s) => s.name).join(' + ')} `
+      + `(${audio.voice}${audio.cached ? ', cached' : ''}${quietNote}, ready in ${Date.now() - started} ms)`);
 
     const restore = this.config.restoreVolume !== false;
     const opts = {
-      volume, restoreVolume: restore, urgent: !!urgent, maxVolume: quiet ? quiet.volume : undefined,
+      volume, restoreVolume: restore, urgent: !!urgent,
       chime: this.chimeFor(urgent, chime) || undefined,
       // music that was playing on the HomePod continues after the announcement
       resumeMusic: this.config.resumeMusic !== false,
     };
     // a volume set for one HomePod wins over the phrase volume, which wins over the HomePod's default
     const perSpeaker = volumes && typeof volumes === 'object' ? volumes : {};
-    const results = await Promise.allSettled(targets.map((s) => s.play(audio.file, {
-      ...opts, volume: perSpeaker[s.name] ?? volume,
+    const results = await Promise.allSettled(playTargets.map((s) => s.play(audio.file, {
+      ...opts, volume: perSpeaker[s.name] ?? volume, maxVolume: lowered.includes(s) ? quiet.volume : undefined,
     })));
     const failed = [];
     results.forEach((r, i) => {
       if (r.status === 'rejected') {
-        failed.push(targets[i].name);
-        this.log.error(`[${targets[i].name}] ${r.reason.message}`);
+        failed.push(playTargets[i].name);
+        this.log.error(`[${playTargets[i].name}] ${r.reason.message}`);
       }
     });
-    if (failed.length === targets.length) throw new Error(`playback failed on ${failed.join(', ')}`);
-    return { voice: audio.voice, cached: audio.cached, speakers: targets.map((s) => s.name), failed };
+    if (failed.length === playTargets.length) throw new Error(`playback failed on ${failed.join(', ')}`);
+    return { voice: audio.voice, cached: audio.cached, speakers: playTargets.map((s) => s.name), failed };
   }
 
   /** The attention tone to play first, or null. */
@@ -488,4 +506,4 @@ function switchName(text) {
   return s || 'Announcement';
 }
 
-module.exports = { HomePodIsraelHebrewPlatform, PLUGIN_NAME, PLATFORM_NAME, CACHE_DIR, audioDir, moveAudioIntoCache, switchName, quietNow };
+module.exports = { HomePodIsraelHebrewPlatform, PLUGIN_NAME, PLATFORM_NAME, CACHE_DIR, audioDir, moveAudioIntoCache, switchName, quietNow, quietSpeakers };

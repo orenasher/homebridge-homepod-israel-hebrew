@@ -428,6 +428,11 @@
         "title": "שעות שקט | Quiet hours",
         "type": "object",
         "properties": {
+          "speakers": {
+            "title": "באיזה HomePod (ריק = בכולם) | Which HomePods (empty = all)",
+            "type": "array",
+            "items": { "type": "string" }
+          },
           "enabled": {
             "title": "הפעל שעות שקט | Enable quiet hours",
             "type": "boolean",

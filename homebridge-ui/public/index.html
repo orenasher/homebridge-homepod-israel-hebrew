@@ -140,6 +140,8 @@
         </select>
         <span id="qVolWrap"><input id="qVolume" type="range" min="0" max="100"> <span id="qVolV"></span></span>
       </div>
+      <div style="margin-top:8px"><span data-t="qSpeakers"></span></div>
+      <div id="qSpeakers" class="row-flex" style="flex-wrap:wrap; gap:4px 14px; margin-top:2px"></div>
       <div class="muted" style="margin-top:4px" data-t="qHelp"></div>
     </div>
 
@@ -370,7 +372,7 @@
       hpPrefix: '🏷️ הוסף "HomePod" בתחילת שם כל מתג',
       hpPrefixHelp: 'למשל "HomePod השואב עצר" — כך קל להבדיל בין מתגי ההכרזות למתגים אחרים בבית של אפל. משנה רק את השם שמוצג: האוטומציות הקיימות ממשיכות לעבוד.',
       qEnabled: '🌙 שעות שקט', qFrom: 'מ-', qTo: 'עד', qLower: 'להנמיך את עוצמת הקול ל-', qMute: 'לא להשמיע בכלל',
-      qHelp: 'בשעות האלה ההכרזות יושמעו בשקט (או לא יושמעו). משפט שמסומן "דחוף" תמיד יושמע כרגיל.',
+      qHelp: 'בשעות האלה ההכרזות יושמעו בשקט (או לא יושמעו). משפט שמסומן "דחוף" תמיד יושמע כרגיל.', qSpeakers: 'באיזה HomePod? (בלי סימון — בכולם)',
       cEnabled: '🔔 צליל לפני כל הכרזה', cDingdong: 'דינג-דונג', cSoft: 'צליל רך', cUrgentLabel: 'בהודעה דחופה:',
       cUrgentBeeps: 'צפצוף דחוף', cSame: 'אותו צליל', cNone: 'בלי צליל',
       aEnabled: '📡 חיישן "מחובר" לכל הום פוד', aEvery: 'בדיקה כל (דקות):',
@@ -459,7 +461,7 @@
       hpPrefix: '🏷️ Add "HomePod" in front of every switch name',
       hpPrefixHelp: 'e.g. "HomePod Dinner is ready" — easy to tell the announcement switches apart in Apple Home. Only the shown name changes: existing automations keep working.',
       qEnabled: '🌙 Quiet hours', qFrom: 'From', qTo: 'until', qLower: 'Lower the volume to', qMute: 'Do not play at all',
-      qHelp: 'During these hours announcements play quietly (or not at all). Phrases marked "Urgent" always play normally.',
+      qHelp: 'During these hours announcements play quietly (or not at all). Phrases marked "Urgent" always play normally.', qSpeakers: 'On which HomePod? (none ticked — all of them)',
       cEnabled: '🔔 Chime before every announcement', cDingdong: 'Ding-dong', cSoft: 'Soft tone', cUrgentLabel: 'For urgent ones:',
       cUrgentBeeps: 'Urgent beeps', cSame: 'Same chime', cNone: 'No chime',
       aEnabled: '📡 "Connected" sensor for each HomePod', aEvery: 'Check every (minutes):',
@@ -489,6 +491,10 @@
 
   /** Shown once after updating to a version listed here. */
   const WHATS_NEW = {
+    '2.2.0': {
+      he: ['🌙 שעות שקט לכל HomePod בנפרד — בוחרים באיזה HomePod חלות שעות השקט (למשל רק בחדר השינה), וכל השאר ממשיכים לדבר כרגיל. משפטים דחופים תמיד מושמעים.'],
+      en: ['🌙 Quiet hours per HomePod — choose which HomePods the quiet hours apply to (e.g. only the bedroom), and the others keep speaking normally. Urgent phrases always play.'],
+    },
     '2.1.6': {
       he: ['🗣️ הגייה נכונה של מספרים: "שבע" נאמר עכשיו "שֶׁבַע" ולא "שבעה" (למשל "השעה שבע בבוקר"). תוקנו גם "תשע", "עשר", "שבע עשרה" ו"תשע עשרה".'],
       en: ['🗣️ Hebrew numbers pronounced correctly: "שבע" (7) is now said "sheva" and not "shiv\'a" (e.g. "השעה שבע בבוקר"). "תשע", "עשר", "שבע עשרה" and "תשע עשרה" were fixed too.'],
@@ -795,7 +801,10 @@
           if (p.speakers) p.speakers = p.speakers.map((n) => (n === old ? nn : n));
           if (p.volumes && old in p.volumes) { p.volumes[nn] = p.volumes[old]; delete p.volumes[old]; }
         });
-        save(); if (k === 'name') renderPhrases();
+        if (k === 'name' && cfg.quietHours && cfg.quietHours.speakers) {
+          cfg.quietHours.speakers = cfg.quietHours.speakers.map((n) => (n === old ? inp.value.trim() : n));
+        }
+        save(); if (k === 'name') { renderPhrases(); renderQuietSpeakers(); }
       }));
       row.querySelector('[data-act=del]').addEventListener('click', () => {
         const name = cfg.speakers[i].name;
@@ -804,7 +813,11 @@
           if (p.speakers) p.speakers = p.speakers.filter((n) => n !== name);
           if (p.volumes) { delete p.volumes[name]; if (!Object.keys(p.volumes).length) delete p.volumes; }
         });
-        save(); renderSpeakers(); renderPhrases();
+        if (cfg.quietHours && cfg.quietHours.speakers) {
+          cfg.quietHours.speakers = cfg.quietHours.speakers.filter((n) => n !== name);
+          if (!cfg.quietHours.speakers.length) delete cfg.quietHours.speakers;
+        }
+        save(); renderSpeakers(); renderPhrases(); renderQuietSpeakers();
       });
     });
   }
@@ -1173,10 +1186,23 @@
   bind('hpPrefix', (el) => { el.checked = cfg.homepodPrefix !== false; }, (el) => { cfg.homepodPrefix = el.checked; });
   // quiet hours
   const q = () => { cfg.quietHours = cfg.quietHours || {}; return cfg.quietHours; };
+  // quiet hours for some HomePods only (e.g. the bedroom); none ticked = all
+  function renderQuietSpeakers() {
+    const box = $('qSpeakers');
+    const sel = (cfg.quietHours && cfg.quietHours.speakers) || [];
+    box.innerHTML = cfg.speakers.map((sp) => `<label class="form-check-label" style="white-space:nowrap">`
+      + `<input type="checkbox" class="form-check-input" data-qs="${esc(sp.name)}" ${sel.includes(sp.name) ? 'checked' : ''} style="position:static; margin-inline-end:4px">${esc(sp.name)}</label>`).join('');
+    box.querySelectorAll('[data-qs]').forEach((el) => el.addEventListener('change', () => {
+      const names = [...box.querySelectorAll('[data-qs]:checked')].map((c) => c.dataset.qs);
+      if (names.length) q().speakers = names; else delete q().speakers;
+      save();
+    }));
+  }
   const showQuiet = () => {
     const on = !!(cfg.quietHours && cfg.quietHours.enabled);
     $('qBox').style.display = on ? '' : 'none';
     $('qVolWrap').style.display = (cfg.quietHours && cfg.quietHours.mode === 'mute') ? 'none' : '';
+    renderQuietSpeakers();
   };
   bind('qEnabled', (el) => { el.checked = !!(cfg.quietHours && cfg.quietHours.enabled); showQuiet(); }, (el) => { q().enabled = el.checked; showQuiet(); });
   bind('qStart', (el) => { el.value = (cfg.quietHours && cfg.quietHours.start) || '22:00'; }, (el) => { q().start = el.value || '22:00'; });

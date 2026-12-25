@@ -42,7 +42,7 @@ Type a sentence → it becomes a switch in Apple Home → turn it on and the Hom
 - 💬 **One phrase = one switch.**
 - 📁 **One group (optional)** — all switches inside a single accessory called "My voice files", keeping Apple Home tidy.
 - 🚨 **Urgent phrases** — jump the queue and play even during quiet hours.
-- 🌙 **Quiet hours** — at night announcements play quietly, or not at all.
+- 🌙 **Quiet hours** — at night announcements play quietly, or not at all — on all HomePods or only on the ones you pick (e.g. the bedroom).
 - 🌅 **Good morning with today's weather** — day, date and forecast, free, no key.
 - 🔢 **Changing values in phrases** — {time}, {weather}, {temp}… or your own values from the webhook.
 - 🎵 **Music continues after an announcement** — the music pauses and picks up right after it.
@@ -174,7 +174,7 @@ Great for alarms, a door left open, a water leak, etc.
 
 ### ⚙️ General settings
 At the top of the settings screen, under the default voice:
-1. **🌙 Quiet hours** — tick it, pick from/until (e.g. 22:00 to 07:00) and choose *Lower the volume to* (move the slider) or *Do not play at all*.
+1. **🌙 Quiet hours** — tick it, pick from/until (e.g. 22:00 to 07:00) and choose *Lower the volume to* (move the slider) or *Do not play at all*. Under **On which HomePod?** tick the HomePods the quiet hours apply to — e.g. only the bedroom, so the kitchen keeps speaking normally. None ticked = all HomePods.
 2. **🔔 Chime before every announcement** — tick it and pick *Ding-dong* or *Soft tone*. Next to "For urgent ones" pick *Urgent beeps*, *Same chime* or *No chime*. ▶️ plays a sample on the first HomePod.
 3. **📡 "Connected" sensor for each HomePod** — tick it and choose how often to check (default every 5 minutes). After saving and restarting, Apple Home shows a contact sensor per HomePod, e.g. **"Kitchen מחובר"**: *closed* = connected, *open* = unavailable. Turn on its notifications or use it in an automation.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0
+
+- 🌙 **Quiet hours per HomePod** – in the quiet-hours settings, tick which HomePods they apply to (e.g. only the bedroom). The other HomePods keep speaking normally. With none ticked, quiet hours apply to all HomePods as before. Urgent phrases always play.
+
+- 🌙 **שעות שקט לכל HomePod בנפרד** – בהגדרות שעות השקט מסמנים על אילו HomePods הן חלות (למשל רק חדר השינה). שאר ה-HomePods ממשיכים לדבר כרגיל. בלי סימון, שעות השקט חלות על כל ה-HomePods כמו קודם. משפטים דחופים תמיד מושמעים.
+
 ## 2.1.6
 
 - 🗣️ **Hebrew numbers pronounced correctly** – numbers and times are written out as Hebrew words before speaking, and "שבע" (7) was read "shiv'a" instead of "sheva" (e.g. "השעה שבע בבוקר"). It now has vowel marks, as do "תשע", "עשר", "שבע עשרה" and "תשע עשרה". Phrases with these numbers are recorded again once, automatically.
