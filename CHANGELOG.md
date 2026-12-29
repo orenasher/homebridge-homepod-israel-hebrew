@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1
+
+- 📢 **A bigger WhatsApp channel banner** – the **Apple Home Israel WhatsApp channel** is now big at the very top of the settings screen and the guide, and every link has its network's own logo: WhatsApp, Facebook, Telegram, Instagram and TikTok. Nothing changes in how the plugin works.
+- 📢 **באנר גדול לערוץ הוואטסאפ** – **ערוץ הוואטסאפ של בית חכם – Apple Home Israel** מופיע עכשיו בגדול בראש מסך ההגדרות והמדריך, וליד כל קישור יש את הסמל של הרשת: וואטסאפ, פייסבוק, טלגרם, אינסטגרם וטיקטוק. בפעולת הפלאגין לא השתנה כלום.
+
 ## 2.2.0
 
 - 🌙 **Quiet hours per HomePod** – in the quiet-hours settings, tick which HomePods they apply to (e.g. only the bedroom). The other HomePods keep speaking normally. With none ticked, quiet hours apply to all HomePods as before. Urgent phrases always play.
