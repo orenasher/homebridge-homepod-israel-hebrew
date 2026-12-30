@@ -326,15 +326,21 @@ class TtsService {
    * @param {string} text
    * @param {string} [voiceId] voice id from voices.js
    * @param {string} [styleId] style id from voices.js
+   * @param {{preferCached?: boolean}} [options] use any voice of the chain that is already saved, before asking the internet
    */
-  async getAudio(text, voiceId, styleId) {
-    let clean = String(text || '').trim();
+  async getAudio(text, voiceId, styleId, { preferCached = false } = {}) {
+    const clean = cleanText(text);
     if (!clean) throw new Error('nothing to say (empty text)');
-    // Some voices skip digits in Hebrew ("השעה 8" → "השעה") — say them as words instead.
-    if (/[\u0590-\u05FF]/.test(clean)) clean = hebrewNumbers(clean);
 
     const errors = [];
     const chain = this.chain(voiceId, styleId);
+    // An alarm must not wait for a voice service that may not answer: any voice that is ready is used first.
+    if (preferCached) {
+      for (const opts of chain) {
+        const file = this.cacheFile(opts, clean);
+        if (await exists(file)) return { file, voice: opts.id, engine: opts.engine, cached: true };
+      }
+    }
     for (let i = 0; i < chain.length; i++) {
       const opts = chain[i];
       const file = this.cacheFile(opts, clean);
@@ -376,15 +382,27 @@ class TtsService {
     }
   }
 
-  /** Deletes cached audio not played for `maxAgeDays`, plus leftover temp files. */
-  async prune(maxAgeDays = 90) {
+  /** Names of all the files that can hold `text` (the chosen voice and its fallbacks). */
+  fileNames(text, voiceId, styleId) {
+    const clean = cleanText(text);
+    return clean ? this.chain(voiceId, styleId).map((opts) => path.basename(this.cacheFile(opts, clean))) : [];
+  }
+
+  /**
+   * Deletes cached audio not played for `maxAgeDays`, plus leftover temp files.
+   * @param {number} maxAgeDays
+   * @param {Set<string>} [keep] file names that are never deleted, however old (e.g. the alarm's voice messages)
+   */
+  async prune(maxAgeDays = 90, keep = new Set()) {
     const cutoff = Date.now() - maxAgeDays * 86400000;
     let removed = 0;
     for (const name of await fsp.readdir(this.cacheDir)) {
+      if (keep.has(name)) continue;
       const full = path.join(this.cacheDir, name);
       try {
         const st = await fsp.stat(full);
-        if (name.endsWith('.tmp') || st.atimeMs < cutoff) {
+        // a fresh temp file is audio that is being prepared right now
+        if (name.endsWith('.tmp') ? st.mtimeMs < Date.now() - 3600000 : st.atimeMs < cutoff) {
           await fsp.rm(full, { force: true });
           removed++;
         }
@@ -392,6 +410,12 @@ class TtsService {
     }
     return removed;
   }
+}
+
+/** The text as it is spoken. Some voices skip digits in Hebrew ("השעה 8" → "השעה") — say them as words instead. */
+function cleanText(text) {
+  const clean = String(text || '').trim();
+  return /[\u0590-\u05FF]/.test(clean) ? hebrewNumbers(clean) : clean;
 }
 
 async function exists(file) {

@@ -20,6 +20,10 @@ const DEFAULT_MODES = {
   motion: ['away'],
 };
 
+// No voice ready after this long (no internet)? The beeps are played alone; the voice joins when it is ready.
+const SIREN_VOICE_WAIT_MS = 3000;
+const ENTRY_VOICE_WAIT_MS = 6000;
+
 const TEXTS = {
   he: {
     arming: 'האזעקה תידרך בעוד {seconds} שניות.',
@@ -44,6 +48,7 @@ const TEXTS = {
 };
 
 const fill = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+const styleFor = (urgent) => (urgent ? 'urgent' : undefined);
 const clampNum = (v, def, min, max) => {
   const n = Number(v);
   return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : def;
@@ -163,9 +168,27 @@ class Alarm {
     this.pending = null;
   }
 
-  say(text, urgent = true) {
+  /**
+   * Everything the alarm can say, the siren first. The platform prepares these at the start and keeps them,
+   * so the alarm works without internet. `urgent` must be the same as when the text is said (it sets the style).
+   */
+  messages() {
+    const out = [];
+    const sensors = this.sensors();
+    for (const s of sensors) out.push({ text: fill(this.texts.siren, { sensor: s.name }), urgent: true });
+    if (this.entryDelay > 0) {
+      for (const s of sensors) if (s.delay) out.push({ text: fill(this.texts.entry, { sensor: s.name, seconds: this.entryDelay }), urgent: true });
+    }
+    out.push({ text: this.texts.disarmed }, { text: this.texts.armedAway }, { text: this.texts.armedHome }, { text: this.texts.armedNight }, { text: this.texts.sirenEnded });
+    if (this.exitDelay > 0) out.push({ text: fill(this.texts.arming, { seconds: this.exitDelay }) });
+    return out.filter((m) => String(m.text || '').trim()).map((m) => ({ text: m.text, style: styleFor(m.urgent) }));
+  }
+
+  /** @param {number} [maxWait] ms to wait for the voice before the beeps are played alone */
+  say(text, urgent = true, maxWait) {
     return this.platform.say(text, {
-      speakers: this.speakers, volume: this.volume, urgent, chime: urgent, style: urgent ? 'urgent' : undefined, label: 'Alarm',
+      speakers: this.speakers, volume: this.volume, urgent, chime: urgent, style: styleFor(urgent), label: 'Alarm',
+      preferCached: true, beepsIfNoVoice: urgent, maxWait,
     }).catch((err) => this.log.error(`Alarm announcement failed: ${err.message}`));
   }
 
@@ -215,7 +238,7 @@ class Alarm {
     if (this.pending) return; // entry countdown already running
     this.log.warn(`Alarm: "${sensor.name}" detected in ${mode} mode.`);
     if (sensor.delay && this.entryDelay > 0) {
-      this.say(fill(this.texts.entry, { sensor: sensor.name, seconds: this.entryDelay }));
+      this.say(fill(this.texts.entry, { sensor: sensor.name, seconds: this.entryDelay }), true, ENTRY_VOICE_WAIT_MS);
       this.pending = { sensor, timer: this.later(this.entryDelay * 1000, () => { this.pending = null; this.trigger(sensor); }) };
       return;
     }
@@ -230,7 +253,7 @@ class Alarm {
     this.sirenUntil = Date.now() + this.sirenMs;
     const loop = async () => {
       while (this.current === TRIGGERED && Date.now() < this.sirenUntil) {
-        await this.say(fill(this.texts.siren, { sensor: sensor.name }));
+        await this.say(fill(this.texts.siren, { sensor: sensor.name }), true, SIREN_VOICE_WAIT_MS);
         await new Promise((r) => setTimeout(r, 300));
       }
       if (this.current === TRIGGERED && this.target !== MODE.off) {

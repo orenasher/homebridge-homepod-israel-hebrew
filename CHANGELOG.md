@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.3
+
+- 🚨 **The alarm works without internet** – the siren and every other alarm message are now prepared when Homebridge starts and kept for good, so the HomePods say them even when the internet is down.
+- 🔔 **Never a silent siren** – if no voice is available, the HomePods play the urgent beeps instead.
+- 🚨 **האזעקה עובדת גם בלי אינטרנט** – הסירנה וכל הודעות האזעקה מוכנות מראש כש-Homebridge עולה ונשמרות, כך שה-HomePod אומר אותן גם כשאין אינטרנט.
+- 🔔 **הסירנה אף פעם לא שקטה** – אם אין אף קול זמין, ה-HomePod משמיע את הצפצופים הדחופים במקום.
+
 ## 2.2.2
 
 - 🔒 **API keys stay out of the log** – a key that was pasted with a line break, or a broken webhook request, could show it in an error message.

@@ -622,6 +622,77 @@ exit 1
     apiA.emit('shutdown');
   }
 
+  /* ---------- 2.2.3: the alarm works without internet ---------- */
+  {
+    const mkApi = () => Object.assign(new EventEmitter(), {
+      hap: api.hap, platformAccessory: api.platformAccessory, user: api.user, updatePlatformAccessories: () => {},
+      registerPlatformAccessories: () => {}, unregisterPlatformAccessories: () => {},
+    });
+    const cfg = (name, extra = {}) => ({
+      ...config, webhook: { enabled: false }, phrases: [], ...extra,
+      alarm: { enabled: true, entryDelay: 5, exitDelay: 5, sensors: [{ name, type: 'door' }] },
+    });
+    const { edge, googletranslate } = tts.engines;
+    const down = () => { tts.engines.edge = async () => { throw new Error('no internet'); }; tts.engines.googletranslate = tts.engines.edge; };
+    const hang = () => { tts.engines.edge = () => new Promise(() => {}); tts.engines.googletranslate = tts.engines.edge; };
+    const up = () => { tts.engines.edge = edge; tts.engines.googletranslate = googletranslate; };
+
+    // everything is prepared at the start (siren + entry per sensor), then the internet goes down: it still speaks
+    const a1 = mkApi();
+    const p1 = new Platform(log, cfg('דלת מרפסת'), a1);
+    a1.emit('didFinishLaunching');
+    await sleep(500);
+    const keep = p1.keepFiles();
+    down();
+    for (const m of p1.alarm.messages()) assert.ok((await p1.tts.getAudio(m.text, p1.defaultVoice, m.style || p1.config.style)).cached, `prepared: ${m.text}`);
+    fs.rmSync(callsLog, { force: true });
+    await p1.alarm.say('אזהרה! פריצה לבית. דלת מרפסת.', true, 3000);
+    let f = speakCalls()[0].files;
+    assert.ok(/chime-urgent/.test(f[0]) && /edge-/.test(f[1]), 'spoken siren without internet');
+
+    // the cleanup never deletes them, however old, nor audio being prepared right now
+    const dir = p1.tts.cacheDir;
+    const old = new Date(Date.now() - 400 * 86400000);
+    const saved = fs.readdirSync(dir).filter((n) => keep.has(n));
+    assert.ok(saved.length >= 7, `kept files: ${saved.length}`);
+    fs.writeFileSync(`${dir}/other.mp3`, 'x'); fs.writeFileSync(`${dir}/new.tmp`, 'x'); fs.writeFileSync(`${dir}/old.tmp`, 'x');
+    for (const n of [...saved, 'other.mp3', 'old.tmp']) fs.utimesSync(`${dir}/${n}`, old, old);
+    await p1.tts.prune(90, keep);
+    const left = new Set(fs.readdirSync(dir));
+    assert.ok(saved.every((n) => left.has(n)), 'alarm audio kept');
+    assert.ok(!left.has('other.mp3') && !left.has('old.tmp') && left.has('new.tmp'), 'the rest is cleaned');
+    fs.rmSync(`${dir}/new.tmp`);
+    a1.emit('shutdown');
+
+    // no voice was ever saved: beeps, also when the urgent sound is off or the voice service does not answer
+    for (const [n, mode, extra] of [[1, down, {}], [2, down, { chime: { enabled: true, urgentSound: 'none' } }], [3, hang, {}]]) {
+      mode();
+      const a2 = mkApi();
+      const p2 = new Platform(log, cfg(`חיישן ${'אבג'[n - 1]}`, extra), a2);
+      a2.emit('didFinishLaunching');
+      await sleep(300);
+      fs.rmSync(callsLog, { force: true });
+      const t0 = Date.now();
+      await p2.alarm.say('אזהרה! פריצה לבית.' + n, true, 500);
+      f = speakCalls()[0].files;
+      assert.ok(f.length >= 3 && f.every((x) => /chime-urgent/.test(x)), `beeps only (${n})`);
+      assert.ok(Date.now() - t0 < 2500, 'not late');
+      if (mode === down) {
+        // the internet is back: the retry prepares everything
+        assert.ok(p2.alarmPrepTimer, 'will try again');
+        clearTimeout(p2.alarmPrepTimer);
+        up();
+        await p2.prepareAlarm();
+        assert.strictEqual(p2.alarmPrepFailed, false);
+        // an ordinary announcement still fails with an error, as before
+        down();
+        await assert.rejects(p2.say(`הודעה רגילה ${n}`), /all voices failed/);
+      }
+      a2.emit('shutdown');
+    }
+    up();
+  }
+
   // phrases with changing values: {time}, {weather}, values from the webhook
   {
     const { fillText, hasPlaceholders } = require('../src/dynamic');

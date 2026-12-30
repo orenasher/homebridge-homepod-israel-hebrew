@@ -80,6 +80,7 @@ function quietSpeakers(config) {
   return list.length ? new Set(list) : null;
 }
 
+const ALARM_RETRY_MS = 10 * 60 * 1000; // voice messages of the alarm that could not be prepared
 const MAX_GROUP_SWITCHES = 90; // per group accessory; HomeKit allows about 100 services per accessory
 
 class HomePodIsraelHebrewPlatform {
@@ -106,6 +107,8 @@ class HomePodIsraelHebrewPlatform {
       if (this.server) this.server.close();
       if (this.pingTimer) clearInterval(this.pingTimer);
       if (this.weatherTimer) clearInterval(this.weatherTimer);
+      if (this.alarmPrepTimer) clearTimeout(this.alarmPrepTimer);
+      this.stopped = true;
       if (this.alarm) this.alarm.stop();
       if (this.engine) this.engine.stopDaemon();
     });
@@ -154,8 +157,9 @@ class HomePodIsraelHebrewPlatform {
       .then(() => this.log.info('Fast mode ready — HomePods located.'))
       .then(() => this.startAvailabilityChecks())
       .catch((err) => this.log.error(`Voice engine setup failed: ${err.message}`));
-    if (cfg.pregenerate !== false) this.pregenerate();
-    this.tts.prune(cfg.cacheDays || 90).catch(() => {});
+    // The alarm first: its voice messages must be ready before they are needed, also without internet.
+    this.prepareAlarm().then(() => { if (cfg.pregenerate !== false) this.pregenerate(); });
+    this.tts.prune(cfg.cacheDays || 90, this.keepFiles()).catch(() => {});
   }
 
   /* ------------------------------------------------------------ phrases */
@@ -410,7 +414,9 @@ class HomePodIsraelHebrewPlatform {
    * Say any text.
    * @returns {Promise<{voice: string, cached: boolean, speakers: string[], failed: string[]}>}
    */
-  async say(rawText, { speakers, volume, volumes, voice, style, label, urgent, chime, values } = {}) {
+  async say(rawText, {
+    speakers, volume, volumes, voice, style, label, urgent, chime, values, preferCached, beepsIfNoVoice, maxWait,
+  } = {}) {
     const targets = this.resolveSpeakers(speakers);
     if (!targets.length) throw new Error('no matching HomePods');
     const tag0 = label ? `"${label}"` : `"${String(rawText).slice(0, 40)}"`;
@@ -435,10 +441,15 @@ class HomePodIsraelHebrewPlatform {
 
     const started = Date.now();
     // "{weather}", "{time}", "{temp}"… are filled in now, just before speaking
-    const text = hasPlaceholders(rawText)
-      ? await fillText(rawText, values, { weather: this.weather, log: this.log })
-      : rawText;
-    const audio = await this.tts.getAudio(text, voice || this.defaultVoice, style || this.config.style);
+    const getVoice = async () => {
+      const text = hasPlaceholders(rawText)
+        ? await fillText(rawText, values, { weather: this.weather, log: this.log })
+        : rawText;
+      return this.tts.getAudio(text, voice || this.defaultVoice, style || this.config.style, { preferCached });
+    };
+    const audio = beepsIfNoVoice
+      ? await withTimeout(getVoice(), maxWait).catch((err) => this.beeps(err))
+      : await getVoice();
     const quietNote = lowered.length ? `, quiet hours ${quiet.volume}%${lowered.length < playTargets.length ? ` on ${lowered.map((s) => s.name).join(' + ')}` : ''}` : '';
     this.log.info(`Speaking ${tag0}${urgent ? ' (urgent)' : ''} on ${playTargets.map((s) => s.name).join(' + ')} `
       + `(${audio.voice}${audio.cached ? ', cached' : ''}${quietNote}, ready in ${Date.now() - started} ms)`);
@@ -446,7 +457,7 @@ class HomePodIsraelHebrewPlatform {
     const restore = this.config.restoreVolume !== false;
     const opts = {
       volume, restoreVolume: restore, urgent: !!urgent,
-      chime: this.chimeFor(urgent, chime) || undefined,
+      chime: (!audio.beeps && this.chimeFor(urgent, chime)) || undefined,
       // music that was playing on the HomePod continues after the announcement
       resumeMusic: this.config.resumeMusic !== false,
     };
@@ -464,6 +475,13 @@ class HomePodIsraelHebrewPlatform {
     });
     if (failed.length === playTargets.length) throw new Error(`playback failed on ${failed.join(', ')}`);
     return { voice: audio.voice, cached: audio.cached, speakers: playTargets.map((s) => s.name), failed };
+  }
+
+  /** The urgent beeps instead of a voice, so an alarm is never silent (no internet, voice service down). */
+  beeps(err) {
+    this.log.warn(`No voice for the alarm message (${err.message}) — playing the beeps only.`);
+    const file = chimeFile(audioDir(this.api.user.storagePath()), 'urgent');
+    return { file: [file, file, file, file], voice: 'beeps only', cached: true, beeps: true };
   }
 
   /** The attention tone to play first, or null. */
@@ -485,6 +503,46 @@ class HomePodIsraelHebrewPlatform {
     }
   }
 
+  /** Files that are never cleaned up: the alarm's voice messages and the configured phrases. */
+  keepFiles() {
+    const keep = new Set();
+    const add = (text, voice, style) => {
+      if (hasPlaceholders(text)) return;
+      for (const name of this.tts.fileNames(text, voice || this.defaultVoice, style || this.config.style)) keep.add(name);
+    };
+    if (this.alarm) for (const m of this.alarm.messages()) add(m.text, null, m.style);
+    for (const item of this.items()) add(item.text, item.voice, item.style);
+    return keep;
+  }
+
+  /** Save everything the alarm can say, so it also speaks without internet. Tries again until all of it is saved. */
+  async prepareAlarm() {
+    if (!this.alarm || this.stopped) return;
+    let failed = 0;
+    let made = 0;
+    let reason = '';
+    for (const m of this.alarm.messages()) {
+      if (this.stopped) return;
+      if (hasPlaceholders(m.text)) continue; // its text changes every time
+      try {
+        const a = await this.tts.getAudio(m.text, this.defaultVoice, m.style || this.config.style);
+        if (!a.cached) made++;
+      } catch (err) {
+        failed++;
+        reason = err.message;
+      }
+    }
+    if (failed) {
+      if (!this.alarmPrepFailed) this.log.warn(`Alarm: ${failed} voice message(s) could not be prepared (${reason}). Until they are, the siren plays beeps only without internet. Trying again every 10 minutes.`);
+      this.alarmPrepFailed = true;
+      if (this.stopped) return;
+      this.alarmPrepTimer = setTimeout(() => this.prepareAlarm(), ALARM_RETRY_MS);
+      return;
+    }
+    if (made || this.alarmPrepFailed) this.log.info('Alarm: all voice messages are saved — the alarm also speaks without internet.');
+    this.alarmPrepFailed = false;
+  }
+
   /** Create audio for all phrases in the background so the first trigger is instant. */
   async pregenerate() {
     for (const item of this.items()) {
@@ -497,6 +555,14 @@ class HomePodIsraelHebrewPlatform {
       }
     }
   }
+}
+
+/** The promise, or an error after `ms`. The work itself goes on, so its result is ready for the next time. */
+function withTimeout(promise, ms) {
+  if (!ms) return promise;
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`not ready after ${ms / 1000} s`)), ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
 
 /**
