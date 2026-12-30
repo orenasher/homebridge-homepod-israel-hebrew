@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.2
+
+- 🔒 **API keys stay out of the log** – a key that was pasted with a line break, or a broken webhook request, could show it in an error message.
+- 📡 **Honest "connected" sensor** – until a HomePod was checked for the first time after a start, its sensor shows "No Response" instead of "connected".
+- 🔒 **מפתחות API לא מופיעים בלוג** – מפתח שהודבק עם ירידת שורה, או בקשת webhook פגומה, יכלו לחשוף אותו בהודעת שגיאה.
+- 📡 **חיישן "מחובר" אמין** – עד הבדיקה הראשונה של ה-HomePod אחרי הפעלה, החיישן מציג "לא מגיב" במקום "מחובר".
+
 ## 2.2.1
 
 - 📢 **A bigger WhatsApp channel banner** – the **Apple Home Israel WhatsApp channel** is now big at the very top of the settings screen and the guide, and every link has its network's own logo: WhatsApp, Facebook, Telegram, Instagram and TikTok. Nothing changes in how the plugin works.

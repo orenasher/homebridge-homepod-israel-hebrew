@@ -243,9 +243,16 @@ class HomePodIsraelHebrewPlatform {
             || accessory.addService(Service.ContactSensor, accessory.displayName);
           const state = service.getCharacteristic(Characteristic.ContactSensorState);
           // closed (detected) = HomePod reachable, open = HomePod unreachable
-          state.onGet(() => (this.online.get(speaker.name) === false
-            ? Characteristic.ContactSensorState.CONTACT_NOT_DETECTED
-            : Characteristic.ContactSensorState.CONTACT_DETECTED));
+          state.onGet(() => {
+            // not checked yet (right after a start, or the voice engine is not ready): say so instead of guessing
+            if (!this.online.has(speaker.name)) {
+              const { HapStatusError, HAPStatus } = this.api.hap;
+              throw new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+            }
+            return this.online.get(speaker.name)
+              ? Characteristic.ContactSensorState.CONTACT_DETECTED
+              : Characteristic.ContactSensorState.CONTACT_NOT_DETECTED;
+          });
           speaker.sensor = service;
         });
       }

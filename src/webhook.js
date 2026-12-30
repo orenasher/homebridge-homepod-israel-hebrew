@@ -66,7 +66,10 @@ function startWebhook(platform, cfg, log) {
         if (raw.trim()) {
           const type = String(req.headers['content-type'] || '');
           if (type.includes('application/json')) {
-            params = { ...params, ...JSON.parse(raw) };
+            let json;
+            // the error of JSON.parse repeats the text, which can hold the token
+            try { json = JSON.parse(raw); } catch { return send(res, 400, { ok: false, error: 'the body is not valid JSON' }); }
+            params = { ...params, ...json };
           } else if (type.includes('application/x-www-form-urlencoded')) {
             params = { ...params, ...Object.fromEntries(new URLSearchParams(raw).entries()) };
           } else if (!params.text) {

@@ -17,6 +17,20 @@ const DEFAULTS = {
   googletranslate: { language: 'iw' },
 };
 
+/** Error texts can repeat a header or the address of a request: hide the API key in them. */
+function hideKeys(message, url, headers = {}) {
+  const secrets = Object.entries(headers)
+    .filter(([name]) => /authorization|key|token/i.test(name))
+    .map(([, value]) => String(value || '').replace(/^Bearer /, ''));
+  const inUrl = /[?&]key=([^&]+)/.exec(String(url));
+  if (inUrl) secrets.push(inUrl[1], decodeURIComponent(inUrl[1]));
+  let text = String(message);
+  for (const s of secrets) {
+    for (const form of [s, s.trim()]) if (form) text = text.split(form).join('***');
+  }
+  return text;
+}
+
 /** Fetch with timeout, returning a Buffer. Throws on non-2xx with a readable message. */
 async function fetchBuffer(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const controller = new AbortController();
@@ -33,7 +47,7 @@ async function fetchBuffer(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
     if (err.name === 'AbortError') {
       throw new Error(`request timed out after ${timeoutMs} ms`);
     }
-    throw err;
+    throw new Error(hideKeys(err.message, url, options.headers));
   } finally {
     clearTimeout(timer);
   }
